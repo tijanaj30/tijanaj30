@@ -32,9 +32,11 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 .sh{text-shadow:0 2px 6px rgba(0,0,0,.9),0 2px 18px rgba(0,0,0,.8)}
 #rule{top:1696px;left:300px;width:480px;height:1px;background:linear-gradient(90deg,transparent,#e8c370,transparent)}
 canvas{position:absolute;inset:0}
-#masc{left:109px;top:230px;height:870px}
-#boy{left:576px;top:334px;height:661px}
-.chr{position:absolute;filter:saturate(.9) sepia(.14) brightness(1.03) drop-shadow(0 0 3px rgba(255,236,190,.95)) drop-shadow(0 0 22px rgba(255,200,110,.55)) drop-shadow(0 18px 30px rgba(40,20,0,.45))}
+#masc{left:-98px;top:265px;height:1080px}
+#boy{left:419px;top:263px;height:1100px}
+.chr{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 64%,rgba(0,0,0,.35) 82%,transparent 96%);mask-image:linear-gradient(180deg,#000 0,#000 64%,rgba(0,0,0,.35) 82%,transparent 96%)}
+#legf{position:absolute;left:0;top:860px;width:1080px;height:760px;background:linear-gradient(180deg,rgba(30,15,0,0) 0%,rgba(30,15,0,.36) 32%,rgba(25,12,0,.42) 58%,rgba(25,12,0,0) 100%)}
+.chr{position:absolute;filter:saturate(.9) sepia(.12) brightness(1.04) drop-shadow(0 0 4px rgba(255,236,190,.9)) drop-shadow(0 0 24px rgba(255,200,110,.5)) drop-shadow(0 20px 32px rgba(40,20,0,.4))}
 #haze{position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(ellipse 55% 35% at 72% 34%,rgba(255,205,130,.42),transparent 70%),radial-gradient(ellipse 60% 30% at 18% 62%,rgba(255,190,110,.25),transparent 70%),linear-gradient(180deg,rgba(255,215,150,.10),rgba(255,200,120,.06))}
 #trad{display:none;position:absolute;left:477px;top:1784px;width:126px;filter:brightness(1.1) drop-shadow(0 3px 10px rgba(0,0,0,.8))}
 body.poster #trad{display:block}
@@ -48,8 +50,8 @@ body.poster #t1,body.poster #t2,body.poster #name,body.poster #date,body.poster 
 <img id="logo" class="ab" src="logo_w.png">
 <div class="ab cor" id="c1" style="left:70px">21.</div>
 <div class="ab cor" id="c2" style="left:auto;right:70px">12.</div>
-<img id="masc" class="chr" src="masc_w.png"><img id="boy" class="chr" src="boy.png">
-<canvas id="cv2" width="1080" height="1920"></canvas>
+<img id="masc" class="chr" src="act_flip.png"><img id="boy" class="chr" src="boy_toast.png">
+<div id="legf"></div><canvas id="cv2" width="1080" height="1920"></canvas>
 <div class="ab" id="t1">NOVOGODIŠNJA</div>
 <div class="ab" id="t2">PROSLAVA</div>
 <div class="ab" id="name"><div class="peva">FIRME</div><img class="n" id="nn" src="nlogo.png"></div>
