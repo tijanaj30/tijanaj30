@@ -22,15 +22,15 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 #kick{top:1098px;font:500 34px/1 J;letter-spacing:22px;color:#fff;padding-left:22px;text-shadow:0 2px 14px rgba(0,0,0,.8)}
 #t1,#t2{font:800 112px/1 M;color:#fff;letter-spacing:-1px;text-shadow:0 6px 30px rgba(0,0,0,.65)}
 #t1{top:1145px}#t2{top:1262px}
-#name{top:1372px;height:190px}
-#name .peva{position:absolute;left:0;width:1080px;top:0;font:italic 600 54px/1 C;color:#f3d58a;text-shadow:0 2px 12px rgba(0,0,0,.8)}
-#name .n{position:absolute;left:0;width:1080px;top:38px;font:700 168px/1 C;letter-spacing:4px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.85)) drop-shadow(0 0 18px rgba(255,200,90,.35))}
-#date{top:1582px;font:800 70px/1 M;color:#fff;letter-spacing:1px;text-shadow:0 4px 20px rgba(0,0,0,.8)}
-#i1{top:1688px;font:500 26px/1 J;letter-spacing:3px;color:#fff;opacity:.95}
-#i2{top:1730px;font:500 40px/1 J;letter-spacing:5px;color:#f2cf7a}
-#i3{top:1790px;font:400 25px/1 J,"Noto Color Emoji";letter-spacing:8px;color:#e9dcc0}
+#name{top:1360px;height:190px}
+#name .peva{position:absolute;left:0;width:1080px;top:-14px;font:italic 600 54px/1 C;color:#f3d58a;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+#name .n{position:absolute;left:170px;width:740px;top:36px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.85)) drop-shadow(0 0 18px rgba(255,200,90,.35))}
+#date{top:1606px;font:800 70px/1 M;color:#fff;letter-spacing:1px;text-shadow:0 4px 20px rgba(0,0,0,.8)}
+#i1{top:1708px;font:500 26px/1 J;letter-spacing:3px;color:#fff;opacity:.95}
+#i2{top:1750px;font:500 40px/1 J;letter-spacing:5px;color:#f2cf7a}
+#i3{top:1808px;font:400 25px/1 J,"Noto Color Emoji";letter-spacing:8px;color:#e9dcc0}
 .sh{text-shadow:0 2px 12px rgba(0,0,0,.9)}
-#rule{top:1668px;left:300px;width:480px;height:1px;background:linear-gradient(90deg,transparent,#e8c370,transparent)}
+#rule{top:1690px;left:300px;width:480px;height:1px;background:linear-gradient(90deg,transparent,#e8c370,transparent)}
 canvas{position:absolute;inset:0}
 #flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(255,236,180,.9),rgba(255,200,100,0) 60%);opacity:0;mix-blend-mode:screen}
 .glint{position:absolute;inset:0;mix-blend-mode:overlay}
@@ -47,7 +47,7 @@ canvas{position:absolute;inset:0}
 <div class="ab" id="kick">NEW YEAR PARTY</div>
 <div class="ab" id="t1">NOVOGODIŠNJA</div>
 <div class="ab" id="t2">PROSLAVA</div>
-<div class="ab" id="name"><div class="peva">uz glas</div><div class="n gold" id="nn">NEGRINA</div></div>
+<div class="ab" id="name"><div class="peva">uz glas</div><img class="n" id="nn" src="nlogo.png"></div>
 <div class="ab" id="date">PONEDELJAK 21.12.</div>
 <div class="ab" id="rule"></div>
 <div class="ab sh" id="i1">RESTORAN TRADICIJA · TADEUŠA KOŠĆUŠKA 63, STARI GRAD</div>
@@ -97,7 +97,7 @@ window.setT=function(t){
  const kk=ease((t-2.6)/1.0);$('kick').style.opacity=cl((t-2.6)/.6);$('kick').style.letterSpacing=(40-18*kk)+'px';
  op('t1',t,3.0,.55,60,.12,14);op('t2',t,3.25,.55,60,.12,14);
  op('name',t,3.8,.8,0,.25,16);
- $('nn').style.backgroundSize='200% 100%';$('nn').style.backgroundPosition=`${100-((t-3.8)*30)%200}% 0`;
+ 
  op('date',t,4.6,.5,40);op('rule',t,5.0,.6,0);op('i1',t,5.1,.5,30);op('i2',t,5.35,.5,30);op('i3',t,5.6,.5,30);
  draw(t);
 };
