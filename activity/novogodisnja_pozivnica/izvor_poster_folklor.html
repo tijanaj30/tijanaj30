@@ -94,10 +94,10 @@ function draw(t){
 function op(id,t,t0,d=.6,dy=40,sc=0,blur=12){const e=$(id),k=ease((t-t0)/d);e.style.opacity=cl((t-t0)/d);e.style.transform=`translateY(${(1-k)*dy}px) scale(${1+sc*(1-k)})`;e.style.filter=(e.dataset.f||'')+` blur(${(1-k)*blur}px)`;}
 ['logo','masc','boy'].forEach(i=>$(i).dataset.f=getComputedStyle($(i)).filter.replace('none',''));
 
-const CL=[2.7,8.25];
+const CL=[2.7];
 function chr(t){
  const k=ease((t-1.7)/1.0);let dx=(1-k)*320;
- let sep=0;if(t>7.6&&t<8.0)sep=40*ease((t-7.6)/.4);else if(t>=8.0&&t<8.25){const x=(t-8)/.25;sep=40*(1-x*x);}
+ let sep=0;
  for(const tc of CL){const d=t-tc;if(d>0&&d<.6)sep+=7*Math.sin(d*18)*Math.exp(-d*7);}
  const o=cl((t-1.7)/.45);
  ['masc','boy'].forEach((id,i)=>{const e=$(id),sg=i?1:-1,by=Math.sin(t*2.1+i*1.4)*5;
