@@ -32,6 +32,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 .sh{text-shadow:0 2px 12px rgba(0,0,0,.9)}
 #rule{top:1696px;left:300px;width:480px;height:1px;background:linear-gradient(90deg,transparent,#e8c370,transparent)}
 canvas{position:absolute;inset:0}
+#trad{display:none;position:absolute;left:477px;top:1784px;width:126px;filter:brightness(1.1) drop-shadow(0 3px 10px rgba(0,0,0,.8))}
+body.poster #trad{display:block}
+body.poster #kick,body.poster #t1,body.poster #t2,body.poster #name,body.poster #date,body.poster #rule,body.poster #i1,body.poster #i2,body.poster #i3{margin-top:-58px}
 #flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(255,236,180,.9),rgba(255,200,100,0) 60%);opacity:0;mix-blend-mode:screen}
 .glint{position:absolute;inset:0;mix-blend-mode:overlay}
 </style></head><body><div id="st">
@@ -53,6 +56,7 @@ canvas{position:absolute;inset:0}
 <div class="ab sh" id="i1">RESTORAN TRADICIJA · TADEUŠA KOŠĆUŠKA 63, STARI GRAD</div>
 <div class="ab sh" id="i2"><span>21H – 02H &nbsp;·&nbsp; ULAZ BESPLATAN</span></div>
 <div class="ab sh" id="i3">REZERVACIJA: 🤍 NA PORUKU</div>
+<img id="trad" src="trad_logo.png">
 <div id="flash"></div>
 </div>
 <script>
@@ -101,5 +105,5 @@ window.setT=function(t){
  op('date',t,4.6,.5,40);op('rule',t,5.0,.6,0);op('i1',t,5.1,.5,30);op('i2',t,5.35,.5,30);op('i3',t,5.6,.5,30);
  draw(t);
 };
-window.setT(+(new URLSearchParams(location.search).get('t')||15));
+const Q=new URLSearchParams(location.search);if(Q.get('poster'))document.body.classList.add('poster');window.setT(+(Q.get('t')||15));
 </script></body></html>
