@@ -9,10 +9,10 @@
 html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 #st{position:absolute;inset:0;overflow:hidden;background:#0b0603}
 .ab{position:absolute;left:0;width:1080px;text-align:center}
-#bg{filter:brightness(1.3) saturate(1.05);position:absolute;left:-40px;top:-70px;width:1160px;height:2060px;object-fit:cover;transform-origin:50% 40%}
-#vign{position:absolute;inset:0;background:radial-gradient(ellipse 80% 55% at 50% 52%,rgba(0,0,0,0) 30%,rgba(5,2,0,.35) 100%),linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 18%,rgba(10,5,0,0) 55%,rgba(10,5,0,.55) 74%,rgba(8,4,0,.78) 100%)}
+#bg{filter:brightness(1.85) contrast(.9) saturate(1.1) sepia(.12);position:absolute;left:-40px;top:-70px;width:1160px;height:2060px;object-fit:cover;transform-origin:50% 40%}
+#vign{position:absolute;inset:0;background:radial-gradient(ellipse 80% 55% at 50% 52%,rgba(0,0,0,0) 30%,rgba(5,2,0,.12) 100%),linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 18%,rgba(10,5,0,0) 55%,rgba(20,10,0,.28) 74%,rgba(15,8,0,.5) 100%)}
 .gold{background:linear-gradient(100deg,#c08f3a 0%,#fbe6a4 22%,#fff8dc 34%,#ebc468 48%,#b5852e 62%,#f8e09a 78%,#fff6d2 88%,#d6a547 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-#y{top:330px;font:800 352px/1 M;letter-spacing:-6px;filter:drop-shadow(0 0 28px rgba(255,190,80,.35))}
+#y{top:330px;font:800 352px/1 M;letter-spacing:-6px;filter:drop-shadow(0 8px 22px rgba(50,25,0,.55)) drop-shadow(0 0 28px rgba(255,190,80,.35))}
 #y span{background-size:200% 100%}
 #yg{position:absolute;inset:0;font:800 352px/1 M;letter-spacing:-6px;color:transparent;
  background:radial-gradient(circle,#fff8d8 0 1.2px,transparent 1.8px) 0 0/9px 9px,radial-gradient(circle,#ffe7a0 0 1px,transparent 1.6px) 4px 5px/13px 11px;-webkit-background-clip:text;background-clip:text;opacity:.55;mix-blend-mode:screen}
@@ -20,8 +20,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 .cor{top:130px;font:800 78px/1 M;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6);width:auto}
 #neg{position:absolute;left:105px;top:400px;width:870px;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
 #kick{top:1058px;font:500 34px/1 J;letter-spacing:22px;color:#fff;padding-left:22px;text-shadow:0 2px 14px rgba(0,0,0,.8)}
-#t1,#t2{font:800 112px/1 M;color:#fff;letter-spacing:-1px;text-shadow:0 6px 30px rgba(0,0,0,.65)}
-#t1{top:1104px}#t2{top:1220px}
+#t1,#t2{font:800 94px/1 M;color:#fff;letter-spacing:-1px;text-shadow:0 6px 30px rgba(0,0,0,.65)}
+#t1{top:1140px}#t2{top:1240px}
 #name{top:1352px;height:190px}
 #name .peva{position:absolute;left:0;width:1080px;top:0;font:800 58px/1 M;letter-spacing:16px;padding-left:16px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.8)}
 #name .n{position:absolute;left:190px;width:700px;top:72px;filter:brightness(1.2) saturate(1.05) drop-shadow(0 4px 14px rgba(0,0,0,.85)) drop-shadow(0 0 18px rgba(255,200,90,.35))}
@@ -29,25 +29,25 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 #i1{top:1710px;font:500 26px/1 J;letter-spacing:3px;color:#fff;opacity:.95}
 #i2{top:1752px;font:500 40px/1 J;letter-spacing:5px;color:#fbe2a0}
 #i3{top:1808px;font:400 25px/1 J,"Noto Color Emoji";letter-spacing:8px;color:#e9dcc0}
-.sh{text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.sh{text-shadow:0 2px 6px rgba(0,0,0,.9),0 2px 18px rgba(0,0,0,.8)}
 #rule{top:1696px;left:300px;width:480px;height:1px;background:linear-gradient(90deg,transparent,#e8c370,transparent)}
 canvas{position:absolute;inset:0}
+#haze{position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(ellipse 55% 35% at 72% 34%,rgba(255,205,130,.42),transparent 70%),radial-gradient(ellipse 60% 30% at 18% 62%,rgba(255,190,110,.25),transparent 70%),linear-gradient(180deg,rgba(255,215,150,.10),rgba(255,200,120,.06))}
 #trad{display:none;position:absolute;left:477px;top:1784px;width:126px;filter:brightness(1.1) drop-shadow(0 3px 10px rgba(0,0,0,.8))}
 body.poster #trad{display:block}
-body.poster #kick,body.poster #t1,body.poster #t2,body.poster #name,body.poster #date,body.poster #rule,body.poster #i1,body.poster #i2,body.poster #i3{margin-top:-58px}
+body.poster #t1,body.poster #t2,body.poster #name,body.poster #date,body.poster #rule,body.poster #i1,body.poster #i2,body.poster #i3{margin-top:-58px}
 #flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(255,236,180,.9),rgba(255,200,100,0) 60%);opacity:0;mix-blend-mode:screen}
 .glint{position:absolute;inset:0;mix-blend-mode:overlay}
 </style></head><body><div id="st">
 <img id="bg" src="bg.png">
 <canvas id="cv" width="1080" height="1920"></canvas>
-<div id="vign"></div>
+<div id="vign"></div><div id="haze"></div>
 <img id="logo" class="ab" src="logo_w.png">
 <div class="ab cor" id="c1" style="left:70px">21.</div>
 <div class="ab cor" id="c2" style="left:auto;right:70px">12.</div>
 <div class="ab" id="y"><span class="gold" id="ys">2027</span><div id="yg">2027</div></div>
 <img id="neg" src="neg_cut.png">
 <canvas id="cv2" width="1080" height="1920"></canvas>
-<div class="ab" id="kick">NEW YEAR PARTY</div>
 <div class="ab" id="t1">NOVOGODIŠNJA</div>
 <div class="ab" id="t2">PROSLAVA</div>
 <div class="ab" id="name"><div class="peva">FIRME</div><img class="n" id="nn" src="nlogo.png"></div>
@@ -98,7 +98,7 @@ window.setT=function(t){
  $('flash').style.opacity=cl(1-Math.abs(t-1.3)/.35)*.55;
  op('neg',t,1.7,1.1,120,0,6);
  // letter-spacing reveal kicker
- const kk=ease((t-2.6)/1.0);$('kick').style.opacity=cl((t-2.6)/.6);$('kick').style.letterSpacing=(40-18*kk)+'px';
+ 
  op('t1',t,3.0,.55,60,.12,14);op('t2',t,3.25,.55,60,.12,14);
  op('name',t,3.8,.8,0,.25,16);
  
