@@ -14,6 +14,9 @@ Brand colours: teal `#2FCFB8` (dark `#0F8F7E`, light `#A6F5E8`), lilac `#A48AD0`
 Fonts (Google Fonts, latin-ext for č ć š ž đ): **Playfair Display** italic 400–700 + 600 regular, **Montserrat** 500–800.
 Download TTFs with an old user agent (`curl -A "Mozilla/4.0" "https://fonts.googleapis.com/css2?family=..."`) into `v2/fonts/` next to overlay.html.
 
+## Colours (client rule, Dec 2026)
+- Keep the original HDR (iPhone HLG, BT.2020, 10-bit): never tone-map to SDR, no LUT, no brightening, full resolution. Process in 16-bit RGB, convert graphics to HLG (SDR white = HLG reference white ~75%), encode HEVC 10-bit with HLG tags. See repo `CLAUDE.md`.
+
 ## Approved look (the client signed off on v7)
 - **Captions**: bottom, low (`#cap bottom:270px`, 200px during the CTA). Small words = Montserrat 600 ~52px, white, **no outline**, soft shadow only. Key word of a phrase = its own line, **huge Playfair italic 700** (≈1750/len px, max 175), white→light-teal gradient, blur+scale pop-in. Multi-word keywords are merged (e.g. "završni rad" in one line, same size). Soft dark gradient at the bottom of the frame for readability.
 - **Cards**: cream, rounded 34px, dark ink text, italic accents, enter with back-ease + blur exit. Each card appears **exactly on the word** it belongs to — never sits alone before the sentence is spoken (whole sentence at once).
