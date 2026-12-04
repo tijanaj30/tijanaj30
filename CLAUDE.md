@@ -8,6 +8,10 @@
 - Slike: originalne boje i rezolucija, bez izbeljivanja.
 - Proveri `ffprobe ... color_transfer` na svakom novom snimku.
 
+## Paleta za Olujić reelove
+- Tekst: bela + zlatna (ključne reči zlatne). NE ljubičasta/lavanda slova, NE šareno ("šareno jaje"). Ikonice bele/zlatne. Završna kartica: originalni logo sa crnim slovima na svetloj pozadini.
+- Tekst nikad ne sme biti iste boje kao podloga (beli na belom itd.): tamna meka senka ili blagi tamni gradijent.
+
 ## Montaža po referencama
 - Reference se ne kopiraju doslovno: prepoznaj gde priča gradi tenziju, gde je vrhunac, i tu stavi riser / klik / približavanje kadra. Ništa nasumično.
 - Pre renderovanja pošalji kratak plan (vreme – rečenica – šta se dešava – zašto).
