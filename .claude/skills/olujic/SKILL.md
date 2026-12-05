@@ -15,7 +15,7 @@ Fonts (Google Fonts, latin-ext for č ć š ž đ): **Playfair Display** italic 
 Download TTFs with an old user agent (`curl -A "Mozilla/4.0" "https://fonts.googleapis.com/css2?family=..."`) into `v2/fonts/` next to overlay.html.
 
 ## Colours (client rule, Dec 2026)
-- Keep the original HDR (iPhone HLG, BT.2020, 10-bit): never tone-map to SDR, no LUT, no brightening, full resolution. Process in 16-bit RGB, convert graphics to HLG (SDR white = HLG reference white ~75%), encode HEVC 10-bit with HLG tags. See repo `CLAUDE.md`.
+- Output is SDR (H.264 BT.709), NOT HDR, with colours matching the original as seen on Drive/phone (Olujić room LUT `cc/match.cube`, fitted to the client's screenshot). Never wash out; watch the colour matrix on every re-encode. Full resolution. See repo `CLAUDE.md`.
 
 ## Approved look (the client signed off on v7)
 - **Captions**: bottom, low (`#cap bottom:270px`, 200px during the CTA). Small words = Montserrat 600 ~52px, white, **no outline**, soft shadow only. Key word of a phrase = its own line, **huge Playfair italic 700** (≈1750/len px, max 175), white→light-teal gradient, blur+scale pop-in. Multi-word keywords are merged (e.g. "završni rad" in one line, same size). Soft dark gradient at the bottom of the frame for readability.

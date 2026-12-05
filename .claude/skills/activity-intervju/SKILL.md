@@ -14,7 +14,7 @@ Two audiences in every edit: **parents** (bez brige, deca uživaju) and **owners
 
 ## Approved look = "verzija 1" (+ client corrections, Nov 2026)
 `scripts/overlay.html`. (`overlay_v2_alt.html` = the rejected editorial variant with small centred captions / text-behind-subject / cut-outs — only if the client asks for it.)
-- **Colours: keep the original HDR, never convert to SDR** (client rule, Dec 2026 — overrides the older hable tone-map note). iPhone clips are HDR (HEVC 10-bit, BT.2020, HLG `arib-std-b67`): process in 16-bit RGB in HLG/BT.2020, convert sRGB graphics to HLG (SDR white = HLG reference white ~75% signal) and encode HEVC 10-bit with HLG/BT.2020 tags. No tone-mapping, no LUT, no brightening; full 1080×1920. See repo `CLAUDE.md`.
+- **Colours:** output SDR (H.264 BT.709), not HDR, looking exactly like the original as seen on Drive/phone — not washed out. Verify against a client screenshot by measuring wall/skin/clothes before rendering. Full 1080×1920. See repo `CLAUDE.md`.
 - Palette white + navy `#1b263a`; fonts Montserrat 500–800 + Playfair Display italic. **Italic must be bold and readable**: Playfair 800/900 italic everywhere; on video add a navy stroke behind the fill (`-webkit-text-stroke:12px rgba(27,38,58,.9); paint-order:stroke fill`) + soft shadow.
 - **Bottom overlay**: soft navy gradient from the bottom at reduced opacity (client liked it) — stronger only on text-only moments (hook, "neće da idu kući.").
 - **Captions**: bottom (`top:1395px`), Montserrat 700 54 px white with shadow, key word on its own line in big Playfair italic; questions in Playfair italic. Off during hook, text moments and cards.
