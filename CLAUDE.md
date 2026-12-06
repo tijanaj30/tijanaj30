@@ -10,6 +10,10 @@
 - Tekst: bela + zlatna (ključne reči zlatne). NE ljubičasta/lavanda slova, NE šareno ("šareno jaje"). Ikonice bele/zlatne. Završna kartica: originalni logo sa crnim slovima na svetloj pozadini.
 - Tekst nikad ne sme biti iste boje kao podloga (beli na belom itd.): tamna meka senka ili blagi tamni gradijent.
 
+## Isporuka
+- Šalji samo verziju sa muzikom. Verziju bez muzike samo kad klijentkinja naglasi.
+- Zvučni efekti suptilni (jedva čujni), nikad preglasni.
+
 ## Montaža po referencama
 - Reference se ne kopiraju doslovno: prepoznaj gde priča gradi tenziju, gde je vrhunac, i tu stavi riser / klik / približavanje kadra. Ništa nasumično.
 - Pre renderovanja pošalji kratak plan (vreme – rečenica – šta se dešava – zašto).
