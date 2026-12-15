@@ -56,3 +56,12 @@ For long talking-head interviews (sofa / window), split into separate reels. Scr
 - Second palette for service/info posts: white + light teal #A6F5E8 / dark teal #0F8F7E + light lilac / #6E54A8, tooth from the logo as a marker on every slide (`olujic/karusel_smestaj`).
 - CTA: wide bordo pill button "Pišite mi" (Jost 300 light caps + thin arrow) with a bordo italic tagline under it.
 - Source: `olujic/karusel_tihe_promene/izvor/karusel3.html` (render with `render3.js`, Playwright, 1080×1350).
+
+## Profile palette (from Dec 2026 — the permanent look of the Olujić profile)
+Ivory `#F5F2EC` (background) · Warm Beige `#D6CFC4` · Taupe `#A39A90` · Charcoal `#41403E` (text) · Soft Black `#171717` (ink/lines) · Burgundy `#783B3B` (single accent: key word, underline, sun, sign). Use this palette for new Olujić posts, stories and reels unless the client asks for the teal/lilac service palette.
+
+## ANIMIRANI segment (animated reels) — style reference
+Client reference (Dec 2026): hand-drawn stick-figure story on an ivory background, black ink lines with slight hand-drawn wobble, one burgundy accent per scene (e.g. a year on a signpost, the rising sun, the underlined key word "od sebe."). Elements seen: stick figure next to a signpost with a year (2037. → 2027.), polaroid photos of life moments (wedding, birthday cake, family) in grey tones, thought bubbles with handwritten text ("Jednog dana…", "Još samo ovo da prođe…", "Pa ću ih srediti…"), calendar pages flipping through years, figure walking toward a sunrise, closing line in serif with the key words in burgundy and a hand-drawn underline.
+- Output: 9:16 reel (1080×1920) built from the client's text + voice-over.
+- It must play as a continuous story (camera moves, elements draw on, objects move and transform into the next scene), NOT a slideshow of still images.
+- Workflow: wait until the client sends the script, the voice-over and says "kreni"; time scenes to the voice-over.
