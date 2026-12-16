@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="sr"><head><meta charset="utf-8">
+<link rel="stylesheet" href="cv_fonts.css"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="pf_fonts.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#F5F2EC}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#F5F2EC}
+svg{position:absolute;left:0;top:0}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .41  0 0 0 0 .37  0 0 0 .13 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+#cap{position:absolute;left:70px;right:70px;top:200px;text-align:center;font-family:PF;font-weight:400;font-size:54px;line-height:1.22;color:#41403E;
+ text-shadow:0 0 18px #F5F2EC,0 0 6px #F5F2EC}
+#cap i{color:#783B3B}
+#close{position:absolute;left:80px;right:80px;top:250px;font-family:PF;font-weight:400;font-size:72px;line-height:1.14;color:#171717}
+#close div{opacity:0}
+#close i{color:#783B3B}
+#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+</style></head><body>
+<div id="stage">
+  <svg id="sv" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+  <div id="grain"></div>
+  <div id="cap"></div>
+  <div id="close">
+    <div id="c1">Da bismo bili dobri</div>
+    <div id="c2">za sve ostale,</div>
+    <div id="c3">prvo treba da počnemo</div>
+    <div id="c4" style="position:relative;display:inline-block"><i>od sebe.</i><svg id="ul" width="330" height="40" style="position:absolute;left:0;top:78px;overflow:visible"></svg></div>
+  </div>
+  <div id="end">
+    <img src="logo_ink.png" style="width:230px;margin-bottom:50px">
+    <div style="font-family:PF;font-size:118px;color:#171717;line-height:1">Počni</div>
+    <div style="font-family:PF;font-style:italic;font-size:132px;color:#783B3B;line-height:1.1;position:relative">od sebe.<svg id="ul2" width="480" height="40" style="position:absolute;left:-10px;top:150px;overflow:visible"></svg></div>
+    <div style="font-family:Jost,PF;font-size:30px;letter-spacing:.42em;color:#41403E;margin-top:90px;text-transform:uppercase">Laboratorija Olujić</div>
+  </div>
+</div>
+<script>
+const INK='#171717', CH='#41403E', TP='#A39A90', BG='#D6CFC4', IV='#F5F2EC', BU='#783B3B', WH='#FFFDF8';
+const PI=Math.PI;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const P=(t,a,b)=>cl((t-a)/(b-a));
+const eio=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const eo=x=>1-Math.pow(1-x,3);
+const ebk=x=>{const c1=1.5,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const lerp=(a,b,k)=>a+(b-a)*k;
+const L2=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k)];
+function hash(n){n=Math.sin(n*12.9898+78.233)*43758.5453;return (n-Math.floor(n))*2-1}
+let BOIL=0, UID=0;
+// ---------- geometry ----------
+function seg(a,b){const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(2,Math.ceil(d/26));const o=[];for(let i=0;i<=n;i++)o.push(L2(a,b,i/n));return o}
+function bez(p0,c1,c2,p3,n=24){const o=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;o.push([u*u*u*p0[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*p3[1]])}return o}
+function circ(cx,cy,rx,ry,a0=-PI/2,n=40,sweep=2*PI){const o=[];for(let i=0;i<=n;i++){const a=a0+sweep*i/n;o.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)])}return o}
+function cat(pts,closed){if(pts.length<2)return'';let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(i-1,0)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(i+2,pts.length-1)];
+   const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+   d+=`C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
+  return d+(closed?'Z':'')}
+function part(pts,p){if(p>=1)return pts;if(p<=0)return [];let L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const T=L[L.length-1]*p;const o=[pts[0]];for(let i=1;i<pts.length;i++){if(L[i]<=T)o.push(pts[i]);else{const k=(T-L[i-1])/(L[i]-L[i-1]);o.push(L2(pts[i-1],pts[i],k));break}}return o}
+function jit(pts,amp,seed){return pts.map((q,i)=>[q[0]+amp*hash(seed*13.1+i*1.7+BOIL*7.31),q[1]+amp*hash(seed*7.7+i*2.3+BOIL*3.17+11)])}
+let SEED=1;
+function dens(pts){const o=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d>30){const n=Math.ceil(d/22);for(let k=1;k<n;k++)o.push(L2(a,b,k/n))}o.push(b)}return o}
+function S(pts,o={}){pts=dens(pts);const p=o.p??1,w=(o.w??5)*1.3,c=o.c??INK,a=(o.a??1.5)*.45;const q=part(pts,p);if(q.length<2)return'';
+  const j=jit(q,a,o.seed??(SEED++));return `<path d="${cat(j,o.close&&p>=1)}" fill="${o.fill&&p>=1?o.fill:'none'}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o.op??1}"/>`}
+function dot(x,y,r,c=INK){return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c}"/>`}
+function txt(x,y,s,o={}){return `<text x="${x}" y="${y}" font-family="${o.f??'Hand'}" font-weight="${o.wt??700}" font-size="${o.fs??60}" fill="${o.c??INK}" text-anchor="${o.an??'middle'}" ${o.it?'font-style="italic"':''} opacity="${o.op??1}">${s}</text>`}
+function reveal(inner,x,y,w,h,p){if(p<=0)return'';if(p>=1)return inner;const id='cr'+(UID++);return `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w*p}" height="${h}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`}
+const rot=(v,a)=>[v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a)];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+function ik(A,T,l1,l2,bend){const dx=T[0]-A[0],dy=T[1]-A[1];let d=Math.hypot(dx,dy);d=cl(d,Math.abs(l1-l2)+1,l1+l2-.5);
+  const a=Math.atan2(dy,dx),al=Math.acos(cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1));const e=[A[0]+l1*Math.cos(a+bend*al),A[1]+l1*Math.sin(a+bend*al)];
+  const tt=[A[0]+d*Math.cos(a),A[1]+d*Math.sin(a)];return [A,e,tt]}
+// ---------- stick figure ----------
+function figure(o){const t=window.__t||0; // o: hip, lean, tilt, look, hands[2], feet[2], s, p, hair, armBend, legBend
+  const s=o.s??1,p=o.p??1,hip=o.hip,lean=o.lean??0,tilt=o.tilt??0;
+  const neck=add(hip,rot([0,-200*s],lean)), hc=add(neck,rot([0,-66*s],lean+tilt)), r=58*s;
+  const sh=add(neck,rot([0,22*s],lean));
+  let out='';const seg01=(a,b)=>cl((p-a)/(b-a));
+  out+=S(circ(hc[0],hc[1],r,r,-PI/2+tilt,40),{p:seg01(0,.26),w:5.5*s,seed:901,close:1,fill:o.headFill??IV});
+  if(o.hair!==false){const hb=add(hc,rot([0,-r],tilt));const hs=[[-16,-26],[2,-34],[20,-24]];
+    hs.forEach((h,i)=>{const a=add(hc,rot([(-14+i*14)*s,-r+3*s],tilt)),b=add(a,rot([h[0]*.6*s,h[1]*s],tilt));out+=S(seg(a,b),{p:seg01(.26,.34),w:5*s,seed:910+i})});}
+  if(o.eyes!==false&&p>.3){const lk=o.look??[0,0];[-1,1].forEach(k=>{const e=add(hc,rot([k*17*s+lk[0]*14*s,-4*s+lk[1]*12*s],tilt));out+=dot(e[0],e[1],5*s,INK)});
+    if(o.mouth==='flat'){const m=add(hc,rot([lk[0]*10*s,24*s+lk[1]*8*s],tilt));out+=S(seg([m[0]-14*s,m[1]],[m[0]+14*s,m[1]]),{w:4*s,seed:920})}}
+  out+=S(seg(add(neck,rot([0,0],0)),hip),{p:seg01(.34,.5),w:5.5*s,seed:930});
+  if(p>.5){const n0=add(neck,rot([0,8*s],lean));out+=`<path d="M${n0[0]-30*s},${n0[1]-6*s} Q${n0[0]},${n0[1]+14*s} ${n0[0]+30*s},${n0[1]-6*s} L${n0[0]+26*s},${n0[1]+10*s} Q${n0[0]},${n0[1]+28*s} ${n0[0]-26*s},${n0[1]+10*s}Z" fill="#783B3B"/>`;
+    const tl=add(n0,rot([14*s,10*s],lean)),tl2=add(tl,rot([10*s+6*s*Math.sin(t*3),70*s],lean*.5));out+=`<path d="M${tl[0]-9*s},${tl[1]} L${tl[0]+9*s},${tl[1]} L${tl2[0]+8*s},${tl2[1]} L${tl2[0]-8*s},${tl2[1]}Z" fill="#783B3B"/>`;}
+  const arms=o.hands.map((h,i)=>ik(sh,h,92*s,92*s,(o.armBend??[1,-1])[i]));
+  arms.forEach((a,i)=>out+=S([...seg(a[0],a[1]),...seg(a[1],a[2]).slice(1)],{p:seg01(.5+i*.12,.62+i*.12),w:5.5*s,seed:940+i}));
+  const legs=o.feet.map((f,i)=>ik(hip,f,108*s,108*s,(o.legBend??[-1,-1])[i]));
+  legs.forEach((a,i)=>out+=S([...seg(a[0],a[1]),...seg(a[1],a[2]).slice(1)],{p:seg01(.76+i*.12,.88+i*.12),w:5.5*s,seed:950+i}));
+  return out}
+function standPose(x,y,s=1,extra={}){const hip=[x,y-212*s];return Object.assign({hip,s,hands:[[x-62*s,hip[1]+28*s],[x+62*s,hip[1]+28*s]],feet:[[x-38*s,y],[x+38*s,y]]},extra)}
+function walkPose(x,y,ph,s=1,extra={}){const hip=[x,y-206*s+6*s*Math.abs(Math.cos(ph))];
+  const st=58*s,lift=26*s;const fa=[x+st*Math.sin(ph),y-lift*Math.max(0,Math.cos(ph))],fb=[x-st*Math.sin(ph),y-lift*Math.max(0,-Math.cos(ph))];
+  const ha=[x-55*s*Math.sin(ph),hip[1]+30*s],hb=[x+55*s*Math.sin(ph),hip[1]+30*s];
+  return Object.assign({hip,s,lean:.05,hands:[ha,hb],feet:[fa,fb],legBend:[1,1],look:[.8,-.1]},extra)}
+// ---------- photo content (local coords, inner area 0..380 x 0..330) ----------
+function bust(x,y,sc,o={}){let s='';const r=30*sc;
+  if(o.hair==='veil')s+=S(bez([x-r*1.2,y-r*.6],[x-r*2.1,y+r*1.5],[x-r*1.6,y+r*3.2],[x-r*1.5,y+r*3.6]),{w:3,c:CH,seed:1001})+S(bez([x+r*1.2,y-r*.6],[x+r*2.1,y+r*1.5],[x+r*1.6,y+r*3.2],[x+r*1.5,y+r*3.6]),{w:3,c:CH,seed:1002})+S(circ(x,y-r*.2,r*1.25,r*1.2,PI,24,PI),{w:3,c:CH,seed:1003});
+  if(o.hair==='long')s+=S(bez([x-r*.95,y-r*.4],[x-r*1.35,y+r*.6],[x-r*1.2,y+r*1.4],[x-r*1.05,y+r*1.8]),{w:3.2,c:CH,seed:1004})+S(bez([x+r*.95,y-r*.4],[x+r*1.35,y+r*.6],[x+r*1.2,y+r*1.4],[x+r*1.05,y+r*1.8]),{w:3.2,c:CH,seed:1005});
+  s+=S(bez([x-r*1.7,y+r*3.4],[x-r*1.6,y+r*1.6],[x+r*1.6,y+r*1.6],[x+r*1.7,y+r*3.4]),{w:3.4,c:CH,seed:1006,fill:o.shirt??'none',close:0});
+  s+=S(circ(x,y,r,r,-PI/2,30),{w:3.4,c:CH,seed:1007,close:1,fill:WH});
+  if(o.hair==='tuft')[[-10,-14],[1,-18],[12,-13]].forEach((h,i)=>s+=S(seg([x+(-8+i*8)*sc,y-r+2],[x+(-8+i*8)*sc+h[0]*.5*sc,y-r+h[1]*sc]),{w:3,c:CH,seed:1010+i}));
+  if(o.hair==='bun')s+=S(circ(x,y-r*1.15,r*.38,r*.32,0,18),{w:3,c:CH,seed:1014,close:1});
+  if(o.hair==='hat')s+=S([[x-r*.6,y-r*.75],[x,y-r*2.1],[x+r*.6,y-r*.75]],{w:3,c:CH,seed:1015})+dot(x,y-r*2.15,4,BU);
+  if(o.tie)s+=S([[x,y+r*1.35],[x-9,y+r*1.55],[x+9,y+r*1.75],[x,y+r*1.35]],{w:3,c:CH,seed:1016});
+  [-1,1].forEach(k=>s+=dot(x+k*r*.36,y-r*.08,2.8*sc,CH));
+  if(o.m==='smile')s+=S(circ(x,y+r*.12,r*.42,r*.36,PI*.15,10,PI*.7),{w:3,c:CH,seed:1020});
+  else if(o.m==='flat')s+=S(seg([x-r*.3,y+r*.45],[x+r*.3,y+r*.45]),{w:3,c:CH,seed:1021});
+  else if(o.m==='hand'){s+=S(circ(x,y+r*.5,r*.42,r*.3,-PI/2,16),{w:3,c:CH,seed:1022,close:1,fill:WH});s+=S(bez([x+r*.3,y+r*.7],[x+r*.9,y+r*1.1],[x+r*1.2,y+r*1.8],[x+r*1.3,y+r*2.4]),{w:3,c:CH,seed:1023})}
+  return s}
+const PW=380,PH=330;
+function photoTravel(){let s='';s+=`<rect x="0" y="0" width="${PW}" height="${PH}" fill="#E7E2D8"/>`;
+  s+=`<rect x="0" y="175" width="${PW}" height="155" fill="#D6CFC4"/>`;
+  s+=S([[0,175],[70,110],[120,150],[175,95],[240,175]],{w:3,c:TP,seed:1101});
+  s+=S(circ(312,62,26,26,0,24),{w:3,c:TP,seed:1102,close:1});
+  for(let k=0;k<3;k++)s+=S(bez([20+k*40,210+k*30],[60+k*40,200+k*30],[100+k*40,220+k*30],[140+k*40,210+k*30]),{w:2.4,c:TP,seed:1103+k});
+  s+=bust(115,205,1.15,{hair:'long',m:'smile'})+bust(255,200,1.2,{hair:'tuft',m:'flat'});return s}
+function photoBirthday(){let s='';s+=`<rect x="0" y="0" width="${PW}" height="${PH}" fill="#E4DED3"/>`;
+  for(let k=0;k<7;k++){const x=20+k*55;s+=S([[x,10],[x+27,44],[x+54,10]],{w:2.2,c:TP,seed:1200+k})}
+  s+=bust(80,175,1.1,{hair:'tuft',m:'hand'})+bust(300,170,1.1,{hair:'long',m:'smile'})+bust(190,150,.8,{hair:'hat',m:'smile'});
+  s+=`<rect x="130" y="225" width="120" height="70" fill="${WH}"/>`+S([[130,225],[250,225],[250,295],[130,295],[130,225]],{w:3,c:CH,seed:1210});
+  s+=S(bez([130,245],[160,260],[220,230],[250,248]),{w:2.4,c:BU,seed:1211});
+  s+=S(seg([190,225],[190,190]),{w:3,c:CH,seed:1212})+S(circ(190,180,7,11,0,12),{w:2.6,c:BU,seed:1213,close:1,fill:'#E9B9A0'});
+  s+=`<rect x="0" y="295" width="${PW}" height="35" fill="#D6CFC4"/>`;return s}
+function photoWedding(){let s='';s+=`<rect x="0" y="0" width="${PW}" height="${PH}" fill="#E8E3DA"/>`;
+  s+=S(bez([10,40],[120,90],[260,90],[370,40]),{w:2.4,c:TP,seed:1300});
+  for(let k=0;k<8;k++){const x=40+k*42,y=58+18*Math.sin(k/7*PI);s+=S(circ(x,y,6,6,0,10),{w:2,c:TP,seed:1301+k,close:1})}
+  s+=bust(140,175,1.15,{hair:'veil',m:'smile',shirt:WH})+bust(240,170,1.15,{m:'smile',tie:1})+bust(340,205,1,{hair:'tuft',m:'flat'});return s}
+function photoFamily(){let s='';s+=`<rect x="0" y="0" width="${PW}" height="${PH}" fill="#E5DFD5"/>`;
+  s+=S(seg([30,60],[30,150]),{w:2.4,c:TP,seed:1400})+S([[15,60],[45,60]],{w:2.4,c:TP,seed:1401});
+  s+=bust(60,185,1,{hair:'bun',m:'smile'})+bust(150,175,1.05,{m:'smile'})+bust(235,200,.8,{hair:'long',m:'smile'})+bust(320,180,1.05,{hair:'tuft',m:'flat'});
+  s+=`<rect x="0" y="270" width="${PW}" height="60" fill="#D6CFC4"/>`+S(seg([0,270],[PW,270]),{w:3,c:CH,seed:1402});
+  [70,190,300].forEach((x,i)=>s+=S([[x-14,250],[x-11,270],[x+11,270],[x+14,250]],{w:2.6,c:CH,seed:1403+i}));return s}
+const PHOTOS=[{img:'ai/s02_w.jpg',face:[.62*380,.38*380-25],y:'2028.'},{img:'ai/s03_w.jpg',face:[.77*380,.37*380-25],y:'2030.'},{img:'ai/s04_w.jpg',face:[.79*380,.46*380-25],y:'2032.'},{img:'ai/s05_w.jpg',face:[.71*380,.64*380-25],y:'2034.'}];
+function polaroid(i,x,y,rotDeg,sc,o={}){const W=430,H=500,ph=PHOTOS[i];const id='pc'+(UID++);
+  let s=`<g transform="translate(${x},${y}) rotate(${rotDeg}) scale(${sc}) translate(${-W/2},${-H/2})" opacity="${o.op??1}">`;
+  s+=`<rect x="8" y="12" width="${W}" height="${H}" fill="#000" opacity=".08"/>`;
+  s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="${WH}"/>`;
+  s+=`<clipPath id="${id}"><rect x="25" y="25" width="${PW}" height="${PH}"/></clipPath><image href="${ph.img}" x="25" y="0" width="${PW}" height="${PW}" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/>`;
+  
+  s+=txt(W-60,H-48,ph.y,{fs:46,c:TP,an:'end',wt:500});
+  if(o.ring>0){const f=ph.face;s+=S(circ(25+f[0],25+f[1]+4,52,56,-PI*.6,44,2.15*PI),{p:o.ring,w:5,c:BU,seed:1520+i,a:2})}
+  return s+'</g>'}
+// ---------- other props ----------
+function sign(x,ground,o={}){const p=o.p??1,yr=o.year??'2036.',col=o.col??INK,bx=o.bx??x,by=o.by??ground-470,bw=o.bw??300,bh=o.bh??130;let s='';
+  s+=S(seg([x-12,ground],[x-12,by+bh/2]),{p:cl(p*2),w:5.5,seed:1601})+S(seg([x+12,ground],[x+12,by+bh/2]),{p:cl(p*2),w:5.5,seed:1602});
+  const L=bx-bw/2+10,R=bx+bw/2,T=by-bh/2,B=by+bh/2;
+  const pts=[[L,T],[R-40,T],[R+18,by],[R-40,B],[L,B],[L,T]];
+  if(o.fill)s+=(p>=.5)?`<path d="M${pts.map(q=>q.join(',')).join('L')}Z" fill="${o.fill}" opacity="${cl((p-.5)*3)}"/>`:'';
+  s+=S(pts,{p:cl(p*2-.6),w:5.5,c:col,seed:1603});
+  s+=reveal(txt(bx-8,by+30,yr,{fs:92,c:col}),L,T-20,bw+40,bh+40,cl((p-.75)*4));
+  return s}
+function cloud(cx,cy,w,h,p,seed){const n=64,o=[];for(let i=0;i<=n;i++){const a=-PI/2+2*PI*i/n;const b=1+.085*Math.abs(Math.sin(a*5));o.push([cx+w/2*b*Math.cos(a),cy+h/2*b*Math.sin(a)])}
+  return S(o,{p,w:4.5,seed,close:1,fill:WH})}
+function box(x,ground,w,h,p){return S([[x-w/2,ground],[x-w/2,ground-h],[x+w/2,ground-h],[x+w/2,ground]],{p,w:5,seed:1701})+S(seg([x-w/2+10,ground-h+18],[x+w/2-10,ground-h+18]),{p:cl(p*1.5-.5),w:3,c:TP,seed:1702})}
+function calendar(cx,cy,yearF,o={}){ // yearF fractional, e.g. 2026.4
+  const W=400,H=210;let s='';const base=Math.floor(yearF),fr=yearF-base,dir=o.dir??1;
+  for(let k=3;k>=1;k--){s+=`<rect x="${cx-W/2+k*7}" y="${cy-H/2+k*9}" width="${W}" height="${H}" fill="${WH}" opacity=".9"/>`+S([[cx-W/2+k*7,cy-H/2+k*9],[cx+W/2+k*7,cy-H/2+k*9],[cx+W/2+k*7,cy+H/2+k*9],[cx-W/2+k*7,cy+H/2+k*9],[cx-W/2+k*7,cy-H/2+k*9]],{w:3.5,c:CH,seed:1800+k})}
+  const pageY=(dir>0?base:base+1);const under=(dir>0?base+1:base);
+  const drawPage=(y,ang,ty,op,col)=>`<g transform="translate(${cx},${cy-H/2}) rotate(${ang}) translate(${-cx},${-(cy-H/2)}) translate(0,${ty})" opacity="${op}"><rect x="${cx-W/2}" y="${cy-H/2}" width="${W}" height="${H}" fill="${WH}"/>`+S([[cx-W/2,cy-H/2],[cx+W/2,cy-H/2],[cx+W/2,cy+H/2],[cx-W/2,cy+H/2],[cx-W/2,cy-H/2]],{w:5,seed:1810})+txt(cx,cy+40,y+'.',{fs:120,c:col})+'</g>';
+  const yc=o.col??(()=>INK);
+  s+=drawPage(under,0,0,1,yc(under));
+  const k=eio(fr);s+=drawPage(pageY,dir>0?-k*30:-(1-k)*30,dir>0?-k*420:-(1-k)*420,dir>0?cl(1-k*1.8):cl(k*1.8-.8),yc(pageY));
+  for(let r=0;r<5;r++)s+=S(circ(cx-W/2+60+r*70,cy-H/2,9,9,0,12),{w:3,c:CH,seed:1820+r,close:1,fill:IV});
+  return s}
+function sun(cx,horizon,r,p,rays){let s='';const id='sc'+(UID++);const cy=horizon+r*(1-p)*1.1;
+  s+=`<clipPath id="${id}"><rect x="${cx-r*3}" y="${horizon-r*3}" width="${r*6}" height="${r*3}"/></clipPath><g clip-path="url(#${id})">`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${BU}" opacity=".92"/>`+S(circ(cx,cy,r,r,-PI/2,40),{w:4,c:BU,seed:1901,close:1})+'</g>';
+  for(let k=0;k<7;k++){const a=-PI+PI*(k+.5)/7;const a1=[cx+Math.cos(a)*(r+30),cy+Math.sin(a)*(r+30)],a2=[cx+Math.cos(a)*(r+30+55),cy+Math.sin(a)*(r+30+55)];
+    if(a1[1]<horizon-8)s+=S(seg(a1,a2),{p:cl(rays*7-k*.6),w:5,c:BU,seed:1910+k})}
+  return s}
+function sparks(x,y,p,ang0=-2.4){let s='';for(let k=0;k<3;k++){const a=ang0+k*.45;const a1=[x+Math.cos(a)*30,y+Math.sin(a)*30],a2=[x+Math.cos(a)*70,y+Math.sin(a)*70];s+=S(seg(a1,a2),{p:cl(p*3-k*.4),w:5,c:BU,seed:1950+k})}return s}
+// ---------- captions ----------
+const CAPS=[[1.6,5.7,'Zamislite da možete da vidite<br><i>svoju budućnost.</i>'],[7.6,11.8,'Gledate <i>fotografije</i><br>iz prethodnih 10 godina.'],
+ [11.9,13.9,'Sa <i>putovanja</i>…'],[14.0,16.2,'Sa prvog <i>rođendana</i> svog deteta.'],[16.25,18.2,'Sa <i>venčanja</i> najboljeg prijatelja.'],[18.25,19.9,'<i>Porodičnih</i> okupljanja.'],
+ [19.95,22.1,'Gledate sve te lepe trenutke…'],[22.15,26.25,'…i ni na jednoj fotografiji<br>se <i>niste nasmejali.</i>'],[26.3,28.9,'Ne zato što niste bili srećni,'],
+ [28.95,31.9,'već zato što vam se<br>nisu sviđali <i>vaši zubi.</i>'],[32.35,34.75,'Koliko puta ste sebi rekli…'],[39.25,42.0,'I tako je prošlo <i>10 godina.</i>'],
+ [42.1,45.2,'Vratimo se u <i>2026.</i>'],[45.3,47.0,'Baš u ovom trenutku.'],[47.1,49.6,'Da li biste ponovo <i>odložili</i><br>tu odluku?'],
+ [49.7,54.5,'Možda je upravo <i>danas</i> dan<br>u koji biste želeli da se vratite.']];
+// ---------- camera helpers ----------
+function camT(c){const z=c[2];return `translate(540,960) scale(${z}) translate(${-c[0]},${-c[1]})`}
+function keys(t,K){if(t<=K[0][0])return K[0][1];for(let i=0;i<K.length-1;i++){if(t<=K[i+1][0]){const k=eio(P(t,K[i][0],K[i+1][0]));return K[i][1].map((v,j)=>lerp(v,K[i+1][1][j],k))}}return K[K.length-1][1]}
+const G=1250; // ground
+// ---------- main render ----------
+window.render=function(t){window.__t=t;
+  BOIL=Math.floor(t*2.5);UID=0;SEED=1;let w='',ov='';
+  // ---- WORLD camera ----
+  const cam=keys(t,[[0,[545,990,1.22]],[7.2,[560,975,1.3]],[8.6,[470,860,1.7]],[11.2,[460,850,2.4]],[11.9,[460,850,2.7]],
+     [31.9,[560,940,1.42]],[33,[560,965,1.3]],[42,[570,965,1.28]],[46.5,[560,975,1.3]],[52,[560,975,1.3]],[54.8,[680,960,1.28]],[60.4,[1300,950,1.28]]]);
+  const wOp=(t<11.6)?1:(t<12.2?1-P(t,11.6,12.2):(t<31.6?0:P(t,31.6,32.6)));
+  const endF=P(t,60.5,61.3);
+  // ground
+  w+=S(seg([-1200,G],[3200,G]),{p:eo(P(t,0,1.3)),w:5,seed:1,a:1.2});
+  // ---------------- figure state ----------------
+  const fx=330;let fig=null,figP=eo(P(t,.3,1.8));
+  if(t<11.9){ // standing / holding photos
+    const hold=eio(P(t,7.1,8.4));const base=standPose(fx,G,1,{look:[.7,0]});
+    const hip=base.hip;const hp=[[fx+70,hip[1]-120],[fx+170,hip[1]-130]];
+    fig=Object.assign(base,{hands:[L2(base.hands[0],hp[0],hold),L2(base.hands[1],hp[1],hold)],armBend:[-1,-1],tilt:hold*.18,look:L2([.7,0],[.6,.8],hold)});
+  }else if(t>31.6){
+    // sitting -> standing -> walking
+    const up=eio(P(t,44.2,45.6));
+    const sitHip=[fx,G-150],sitFeet=[[fx+95,G],[fx+140,G]];const think=1-up;
+    const stand=standPose(fx,G,1);
+    let hip=L2(sitHip,stand.hip,up),feet=[L2(sitFeet[0],stand.feet[0],up),L2(sitFeet[1],stand.feet[1],up)];
+    const neck=[fx,hip[1]-200];
+    let hands=[L2([fx+40,neck[1]-20],stand.hands[0],up),L2([fx+120,hip[1]+10],stand.hands[1],up)];
+    let tilt=lerp(.32,0,up),look=L2([.5,.9],[.6,0],up),lean=lerp(.1,0,up);
+    if(t>40)tilt+=.08*P(t,40,41)*(1-up);
+    if(t>47.1&&t<50.5){const d=eio(P(t,47.1,48))*(1-eio(P(t,50.2,50.9)));tilt=.3*d;look=L2([.6,0],[.2,.9],d)}
+    if(t>50.5&&t<52.6){const u=eio(P(t,50.5,51.2));tilt=-.1*u;look=L2([.2,.9],[.7,-.5],u)}
+    if(t>=52.2){// walking
+      const wk=P(t,52.2,60.4);const sp=eio(P(t,52.2,53.4));const dist=lerp(0,900,wk)-120*(1-sp)*wk;const x=fx+Math.max(0,dist);
+      const ph=(t-52.2)*7.2*Math.max(.25,sp);const wp=walkPose(x,G,ph,1,{tilt:-.04});const k=eio(P(t,52.2,52.8));
+      hip=L2(hip,wp.hip,k);feet=[L2(feet[0],wp.feet[0],k),L2(feet[1],wp.feet[1],k)];hands=[L2(hands[0],wp.hands[0],k),L2(hands[1],wp.hands[1],k)];
+      look=L2(look,[.8,-.2],k);tilt=lerp(tilt,-.04,k);lean=lerp(lean,.05,k);
+      fig={hip,feet,hands,tilt,look,lean,legBend:[1,1],armBend:[1,-1]};
+    }else fig={hip,feet,hands,tilt,look,lean,armBend:[1,-1],legBend:[-1,-1]};
+    figP=t<32.6?eo(P(t,31.8,32.9)):1;
+  }
+  // ---------------- scene 1: sign 2036 ----------------
+  if(t<11.9){
+    w+=sign(760,G,{p:eo(P(t,1.3,3.2)),year:'2036.'});
+    if(t>5.6&&t<7)w+=sparks(930,G-560,P(t,5.7,6.3),-2.0);
+  }
+  // ---------------- figure draw ----------------
+  if(fig)w+=figure(Object.assign({p:figP},fig));
+  // photo stack in hands (scene 2)
+  if(t>7.2&&t<12.2){const hip=fig?fig.hip:[fx,G-212];const c=[fx+125,hip[1]-150];const k=eo(P(t,7.4,8.6));
+    for(let i=3;i>=0;i--){const ang=(i-1.5)*7*k;w+=polaroid(i,c[0]+(i-1.5)*18*k,c[1]-10*i*k,ang-4,.34*cl(k*1.2),{op:cl(k*2)})}}
+  // ---------------- scene 5: sitting, bubbles ----------------
+  if(t>31.6&&t<45.8){const bp=t<44?eo(P(t,32,33)):1-P(t,44.2,45.4);w+=box(fx-10,G,220,150,bp);}
+  if(t>34.6&&t<40.6){const fo=1-P(t,39.6,40.5);
+    const B=[[34.87,[685,570],400,165,'Jednog dana…'],[35.83,[700,785],470,165,'Još samo ovo da prođe…'],[37.75,[690,995],410,165,'Pa ću ih srediti…']];
+    // little thought dots from head
+    const hd=[fx+40,G-430];[[0,14],[1,20],[2,26]].forEach(([k,r])=>{const q=P(t,34.6+k*.12,34.8+k*.12);if(q>0)w+=`<g opacity="${fo}">`+S(circ(hd[0]+90+k*55,hd[1]-60-k*50,r,r,0,16),{w:4,seed:2000+k,close:1,fill:WH})+'</g>'});
+    B.forEach(([t0,c,bw,bh,s],i)=>{const q=eo(P(t,t0-.25,t0+.35));if(q>0){w+=`<g opacity="${fo}">`+cloud(c[0],c[1],bw,bh,q,2010+i)+(q>.7?txt(c[0],c[1]+18,s,{fs:i==1?54:58,wt:700,op:cl((q-.7)*4)}):'')+'</g>'}});
+  }
+  // ---------------- scene 6/7: calendar ----------------
+  if(t>39.2&&t<45.2){const ap=eo(P(t,39.3,39.9));let yf;
+    if(t<41.3)yf=2026+10*eio(P(t,39.6,41.3));else if(t<42.2)yf=2036;else yf=2036-10*eio(P(t,42.3,43.65));
+    const dir=t<42?1:-1;
+    let cx=760,cy=640,sc=ap,op=1;
+    const morph=eio(P(t,43.9,44.9));
+    const g=calendar(cx,cy,Math.min(Math.max(yf,2026),2036)-(dir<0?.0001:0),{dir,col:y=>(t>43.5&&y===2026)?BU:INK});
+    w+=`<g opacity="${(1-morph)}" transform="translate(${cx},${cy}) scale(${sc*(1-morph*.25)}) translate(${-cx},${-cy})">${g}</g>`;
+    if(t>42.1&&t<43.9){const rp=P(t,42.1,42.8);w+=S(circ(cx,cy,300,190,-PI*.15,50,-1.75*PI),{p:rp,w:5,c:BU,seed:2101,a:2});
+      const e=[cx+300*Math.cos(-PI*.15-1.75*PI),cy+190*Math.sin(-PI*.15-1.75*PI)];if(rp>=1)w+=S([[e[0]-30,e[1]-25],[e[0],e[1]],[e[0]+28,e[1]-30]],{w:5,c:BU,seed:2102})}
+    // speed lines
+    if((t>40.2&&t<41.3)||(t>42.4&&t<43.6)){for(let k=0;k<4;k++)w+=S(seg([cx-270-k*10,cy-120+k*70],[cx-330-k*10,cy-140+k*70]),{w:4,c:TP,seed:2110+k})}
+  }
+  // sign 2026 (morph from calendar)
+  if(t>43.9){const m=eio(P(t,43.9,44.9));const bx=lerp(760,760,m),by=lerp(640,G-470,m),bw=lerp(400,300,m),bh=lerp(210,130,m);
+    w+=sign(760,G,{p:m<1?Math.max(.62,m):1,year:'2026.',col:BU,bx,by,bw,bh,fill:'#F3E6E3'});
+    if(t>45.3&&t<47.2)w+=sparks(925,G-560,P(t,45.35,45.9),-2.0);
+    if(t>50.55&&t<52.2)w+=sparks(fx+70,G-520,P(t,50.6,51.1),-2.2);}
+  // sun
+  if(t>51.5){w+=sun(1560,G,110,eio(P(t,51.8,58.5)),P(t,55,58));}
+  // ---------------- photo table (scenes 3-4) ----------------
+  if(t>11.4&&t<32.6){
+    const LAY=[[285,660,-5],[795,640,4],[290,1150,3],[795,1170,-4]];
+    const tc=keys(t,[[11.9,[285,660,1.9]],[13.7,[285,660,1.9]],[14.3,[795,640,1.9]],[15.9,[795,640,1.9]],[16.5,[290,1150,1.9]],[17.9,[290,1150,1.9]],
+      [18.5,[795,1170,1.9]],[19.8,[795,1170,1.9]],[21.3,[540,905,.98]],[26.3,[540,905,.98]],[27.8,[795,640,1.55]],[31.2,[795,650,1.75]]]);
+    const inK=eo(P(t,11.5,12.2)),outK=P(t,31.6,32.5);
+    const sc=lerp(.55,1,inK)*lerp(1,.75,outK);
+    let g='';const shows=[11.6,13.7,16.0,18.0];
+    LAY.forEach((l,i)=>{const k=ebk(P(t,shows[i],shows[i]+.6));if(k<=0)return;const ring=eo(P(t,22.9+i*.65,23.6+i*.65));
+      g+=polaroid(i,l[0],l[1]+(1-k)*80,l[2]+(1-k)*10,.93,{op:cl(k*1.5),ring})});
+    ov+=`<g opacity="${cl(inK*1.2)*(1-outK)}" transform="translate(540,960) scale(${sc}) translate(-540,-960)"><g transform="${camT(tc)}">${g}</g></g>`;
+  }
+  // ---------------- compose ----------------
+  const svg=`<g transform="${camT(cam)}" opacity="${wOp*(1-endF)}">${w}</g>${ov}`;
+  document.getElementById('sv').innerHTML=svg;
+  // captions
+  let c='',co=0;for(const k of CAPS){if(t>=k[0]-.1&&t<=k[1]+.1){c=k[2];co=Math.min(P(t,k[0]-.1,k[0]+.2),1-P(t,k[1]-.15,k[1]+.1))}}
+  const ce=document.getElementById('cap');ce.innerHTML=c;ce.style.opacity=co;ce.style.transform=`translateY(${(1-co)*14}px)`;
+  // closing text
+  const CL=[['c1',54.65],['c2',56.3],['c3',57.6],['c4',59.4]];CL.forEach(([id,t0])=>{const e=document.getElementById(id);const k=eo(P(t,t0-.1,t0+.45));e.style.opacity=k*(1-endF);e.style.transform=`translateY(${(1-k)*20}px)`});
+  const ul=document.getElementById('ul');ul.innerHTML=S(bez([0,10],[110,22],[220,2],[320,14]),{p:eo(P(t,59.7,60.3)),w:6,c:BU,seed:3001,a:1.2});
+  const en=document.getElementById('end');en.style.opacity=P(t,60.9,61.6);
+  document.getElementById('ul2').innerHTML=S(bez([0,10],[150,24],[300,0],[470,14]),{p:eo(P(t,61.4,62.1)),w:7,c:BU,seed:3002,a:1.2});
+};
+window.DUR=63.0;
+render(0);
+</script></body></html>
