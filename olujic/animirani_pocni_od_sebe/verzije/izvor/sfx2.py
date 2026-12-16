@@ -31,7 +31,7 @@ for t0 in [11.92,14.02,16.28,18.30]: add(shutter(),t0-.02,.5)
 for t0 in [1.6,7.35,11.75,26.25,28.9,32.15,39.2,46.95,49.5,54.4,60.25]: add(whoosh(.55),t0-.2,.22)
 for t0 in [34.75,35.7,37.62]: add(pop(),t0,.35)
 for t0,d in [(5.8,.8),(44.6,.8)]: add(scribble(d),t0,.12)
-for i in range(4): add(scribble(.5),22.6+i*.55,.08)
+for i in range(4): add(scribble(.5),22.6+i*.55,.025)
 add(flurry(1.7),39.6,.18); add(rewind(1.6),42.3,.18); add(ding(),62.0,.12)
 def sand(d):
     t=tt(d); return flt(rng.standard_normal(len(t)),[3000,9000],'bandpass')*(0.5+0.5*np.sin(2*np.pi*.7*t))*np.minimum(1,t/.3)*np.minimum(1,(d-t)/.4)
