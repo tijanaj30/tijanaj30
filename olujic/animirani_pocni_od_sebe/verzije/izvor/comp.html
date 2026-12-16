@@ -186,6 +186,12 @@ function closing(t,top,size=74){const L=[['Da bismo bili dobri',54.65],['za sve 
   let h=`<div class="cap" style="left:80px;right:80px;top:${top}px;font-size:${size}px;line-height:1.14;color:#171717">`;
   L.forEach(([s,t0])=>{const k=eo(P(t,t0-.1,t0+.45));h+=`<div style="opacity:${k*(1-P(t,60.4,61))};transform:translateY(${(1-k)*20}px)">${s}</div>`});
   return h+'</div>'}
+function closingWords(t,top,size){const L=[[],[],[],[]];const ws=WD.filter(w=>w[1]>=54.5);
+  const br=['dobri','ostale,','počnemo'];let li=0;ws.forEach(w=>{L[li].push(w);if(br.includes(w[0]))li++});
+  let h=`<div class="cap" style="left:80px;right:80px;top:${top}px;font-size:${size}px;line-height:1.14;color:#171717">`;const fo=1-P(t,60.4,61);
+  L.forEach((ln,i)=>{h+='<div>'+ln.map(w=>{const e=eio(P(t,w[1]-.12,w[1]+.3));const key=(w[0]==='od'||w[0]==='sebe.');
+    return `<span class="w" style="opacity:${e*fo};transform:translateY(${(1-e)*12}px)">${key?'<i>'+w[0]+'</i>':w[0]}</span>`}).join(' ')+'</div>'});
+  return h+'</div>'}
 function closingUL(t,top,size=74){const x=80,y=top+size*1.14*3+size*1.02;return S(bez([x,y],[x+110,y+12],[x+220,y-8],[x+320,y+4]),{p:eo(P(t,59.7,60.3)),w:7,c:BU,seed:91,a:1}).replace('opacity="1"',`opacity="${1-P(t,60.4,61)}"`)}
 // full captions: phrase block, words appear on time, placed in a free zone per time
 function zoneAt(t){ // returns [top, align, size] free area that never meets the art
@@ -218,13 +224,24 @@ function capViral(t){const cur=WD.filter(w=>t>=w[1]-.05&&t<w[2]+.35);if(!cur.len
 function signTxt(k,cx,cy,w,yr,p,id){const sp=pt(k,cx,cy,w,.681,.385);const fs=185*w/1792;
   const t=`<text x="${sp[0]}" y="${sp[1]+fs*.36}" font-family="Hand" font-weight="700" font-size="${fs}" fill="#FFFDF8" stroke="#171717" stroke-width="${fs*.07}" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" transform="rotate(-3.5 ${sp[0]} ${sp[1]})">${yr}</text>`;
   return reveal(t,sp[0]-fs*1.4,sp[1]-fs,fs*2.8,fs*1.8,p,id)}
+const GROUPS=(()=>{const G=[];let cur=[];const ws=WD.filter(w=>w[1]<54.4);
+  const big=new Set(['nasmejali.']);
+  for(let i=0;i<ws.length;i++){const w=ws[i],nx=ws[i+1];
+    if(big.has(w[0])){if(cur.length)G.push(cur);G.push([w]);cur=[];continue}
+    cur.push(w);const brk=/[.,?]$/.test(w[0])||!nx||nx[1]-w[2]>.35||cur.length>=3||(nx&&big.has(nx[0]));
+    if(brk){G.push(cur);cur=[]}}
+  if(cur.length)G.push(cur);
+  const R=G.map((g,i)=>({w:g,t0:g[0][1],t1:(i+1<G.length?Math.min(G[i+1][0][1],g[g.length-1][2]+1.2):g[g.length-1][2]+1)}));
+  R.forEach((g,i)=>{if(g.w[0][0]==='nasmejali.'){g.t1=26.85;if(R[i+1])R[i+1].t0=26.85}});return R})();
 function capV2(t){if(t>34.7&&t<39.2)return'';if(t>39.4&&t<42.25)return'';if(t>54.4)return'';
-  const cur=WD.filter(w=>t>=w[1]-.05&&t<w[2]+.35);if(!cur.length)return'';
-  const last=cur[cur.length-1];const chunk=WD.filter(w=>w[1]<=last[1]+.001&&w[1]>last[1]-.7&&t>=w[1]-.05).slice(-3);
-  const k=ebk(P(t,chunk[chunk.length-1][1]-.05,chunk[chunk.length-1][1]+.2));
-  const words=chunk.map(w=>KEY.has(w[0])?`<i>${w[0]}</i>`:w[0]).join(' ');
-  return `<div class="cap" style="left:70px;right:70px;top:340px;text-align:center;font-family:PF;font-weight:500;font-size:82px;line-height:1.1;color:#171717;
-   transform:scale(${.86+.14*k});opacity:${cl(k*1.6)};text-shadow:0 0 22px #F5F2EC,0 0 8px #F5F2EC">${words}</div>`}
+  const g=GROUPS.find(g=>t>=g.t0-.12&&t<g.t1);if(!g)return'';
+  const out=1-P(t,g.t1-.18,g.t1);const big=g.w.length==1&&g.w[0][0]==='nasmejali.';
+  const words=g.w.map(w=>{const ws=Math.max(w[1],g.t0+.08);const k=P(t,ws-.12,ws+.28),e=eio(k);const key=KEY.has(w[0]);
+    const sc=key?(.9+.1*ebk(k)):1;
+    return `<span class="w" style="opacity:${e};transform:translateY(${(1-e)*14}px) scale(${sc})">${key?'<i>'+w[0]+'</i>':w[0]}</span>`}).join(' ');
+  const fs=big?150:82;
+  return `<div class="cap" style="left:60px;right:60px;top:${big?310:340}px;text-align:center;font-family:PF;font-weight:500;font-size:${fs}px;line-height:1.1;color:#171717;opacity:${out};
+   text-shadow:0 0 22px #F5F2EC,0 0 8px #F5F2EC">${words}</div>`}
 // ---------- render ----------
 const DUR=64;
 window.render=function(t,hasClip){SHOWN=new Set();let ov='',tx='';
@@ -253,7 +270,7 @@ window.render=function(t,hasClip){SHOWN=new Set();let ov='',tx='';
       if(hasClip&&t>32.1&&t<39.6)ov+=bubbles(t,690,640,1);
       if(hasClip&&t>39.2&&t<42.3){const y=Math.round(2026+10*eio(P(t,39.6,41.3)));ov+=htxt(540,470,y+'.',170,INK,P(t,39.2,39.6));}
       tx+=capV2(t);
-      if(t>54.5){tx+=closing(t,330,70);ov+=closingUL(t,330,70)}
+      if(t>54.5){tx+=closingWords(t,330,70);ov+=closingUL(t,330,70)}
       for(const b of [11.92,14.02,16.28,18.30]){const d=t-b;if(d>=-.05&&d<.18)flash.style.opacity=.55*(1-Math.abs(d)/.18)}
     }}
   else if(V==='ref'){ // small centred art, generous ivory, single caption line bottom
