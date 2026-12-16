@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="sr"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#F5F2EC}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#F5F2EC}
+.L{position:absolute;left:0;top:0;transform-origin:0 0;mix-blend-mode:multiply;display:none;will-change:transform}
+.pol{position:absolute;left:0;top:0;transform-origin:50% 50%;display:none;background:#FFFDF8;padding:22px 22px 86px 22px;
+  box-shadow:0 18px 40px -18px rgba(23,23,23,.45),0 2px 6px rgba(23,23,23,.12)}
+.pol img{display:block;width:100%;height:auto}
+.pol .yr{position:absolute;right:28px;bottom:22px;font-family:Hand;font-weight:700;font-size:44px;color:#A39A90}
+
+#ov{position:absolute;left:0;top:0;pointer-events:none;z-index:20}
+#grain{z-index:22;position:absolute;inset:0;pointer-events:none;opacity:.45;mix-blend-mode:multiply;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .41  0 0 0 0 .37  0 0 0 .13 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+#txt{position:absolute;inset:0;pointer-events:none;z-index:21}
+.w{display:inline-block;white-space:pre}
+.cap{position:absolute;font-family:PF;color:#41403E}
+.cap i,.cap .k{color:#783B3B}
+#flash{z-index:23;position:absolute;inset:0;background:#FFFDF8;opacity:0;pointer-events:none}
+#end{z-index:24;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;background:#F5F2EC}
+</style></head><body>
+<div id="stage">
+  <div id="layers"></div>
+  <img id="vid" style="position:absolute;left:0;top:0;width:1080px;height:1920px;display:none">
+  <svg id="ov" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+  <div id="txt"></div>
+  <div id="grain"></div>
+  <div id="flash"></div>
+  <div id="end">
+    <img src="logo_ink.png" style="width:220px;margin-bottom:56px">
+    <div style="font-family:PF;font-weight:400;font-size:120px;color:#171717;line-height:1">Počni</div>
+    <div style="font-family:PF;font-style:italic;font-weight:400;font-size:136px;color:#783B3B;line-height:1.12;position:relative">od sebe.<svg id="ul2" width="480" height="40" style="position:absolute;left:-10px;top:150px;overflow:visible"></svg></div>
+    <div style="font-family:Jost;font-weight:500;font-size:30px;letter-spacing:.42em;color:#41403E;margin-top:96px;text-transform:uppercase">Laboratorija Olujić</div>
+  </div>
+</div>
+<script src="words.js"></script>
+<script>
+const Q=new URLSearchParams(location.search); const V=Q.get('v')||'ilustr';
+const INK='#171717',CH='#41403E',TP='#A39A90',BU='#783B3B',IV='#F5F2EC',WH='#FFFDF8';
+const PI=Math.PI, cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), P=(t,a,b)=>cl((t-a)/(b-a));
+const eio=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2, eo=x=>1-Math.pow(1-x,3), ebk=x=>{const c1=1.4,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const lerp=(a,b,k)=>a+(b-a)*k;
+function hash(n){n=Math.sin(n*12.9898+78.233)*43758.5453;return (n-Math.floor(n))*2-1}
+// ---------- assets ----------
+const A={sign:['ai/s10_w.jpg',1792,2400],photos:['ai/s01_w.jpg',1792,2400],sad:['ai/s12_w.jpg',1792,2400],think:['ai/s06_w.jpg',1792,2400],
+ cal:['ai/s11_w.jpg',2048,2048],step:['ai/s07_w.jpg',1792,2400],sun:['ai/s09_w.jpg',1536,2752],smile:['ai/s08_w.jpg',1792,2400],mirror:['ai/s20_w.jpg',1792,2400],hour:['ai/s21_w.jpg',1792,2400],char:['ai/char_w.jpg',2048,2048]};
+const PH=[['ai/s02_w.jpg','2028.',[.62,.38]],['ai/s03_w.jpg','2030.',[.77,.37]],['ai/s04_w.jpg','2032.',[.79,.46]],['ai/s05_w.jpg','2034.',[.66,.63]]];
+const EL={};const LAY=document.getElementById('layers');
+for(const k in A){const im=document.createElement('img');im.src=A[k][0];im.className='L';im.style.width=A[k][1]+'px';LAY.appendChild(im);EL[k]=im}
+PH.forEach((p,i)=>{const d=document.createElement('div');d.className='pol';d.innerHTML=`<img src="${p[0]}"><div class="yr">${p[1]}</div>`;LAY.appendChild(d);EL['ph'+i]=d});
+// layer: show image k centred at (cx,cy) with screen width w, rotation, opacity, wipe
+function wipePoly(p,dir,seed){ // jagged brush wipe, dir: 1 left->right, -1 right->left, 2 top->bottom
+  if(p>=1)return 'none'; const n=18,pts=[];const amp=6;
+  if(dir===2){for(let i=0;i<=n;i++){const x=i/n*100,y=p*112-6+amp*hash(seed+i*1.3);pts.push(`${x}% ${y}%`)}return `polygon(0% 0%,100% 0%,${pts.reverse().join(',')})`}
+  for(let i=0;i<=n;i++){const y=i/n*100,x=(dir>0?p*112-6:100-p*112+6)+amp*hash(seed+i*1.7);pts.push(`${x}% ${y}%`)}
+  return dir>0?`polygon(0% 0%,${pts.join(',')},0% 100%)`:`polygon(100% 0%,${pts.join(',')},100% 100%)`}
+let SHOWN=new Set();
+function img(k,cx,cy,w,o={}){const e=EL[k],[,iw,ih]=A[k],s=w/iw;SHOWN.add(k);e.style.display='block';
+  e.style.transform=`translate(${cx}px,${cy}px) rotate(${o.r||0}deg) scale(${s}) translate(${-iw/2}px,${-ih/2}px)`;
+  e.style.opacity=o.op??1;e.style.filter=o.gray?`grayscale(${o.gray}) contrast(${1-o.gray*.25}) brightness(${1+o.gray*.06})`:'none';
+  e.style.clipPath=(o.wipe!=null&&o.wipe<1)?wipePoly(cl(o.wipe),o.dir??1,o.seed??3):'none';}
+// map image-local normalized point to screen for an image placed with img()
+function pt(k,cx,cy,w,nx,ny){const[,iw,ih]=A[k];const s=w/iw;return [cx+(nx*iw-iw/2)*s,cy+(ny*ih-ih/2)*s]}
+function pol(i,cx,cy,w,r,op){const e=EL['ph'+i];SHOWN.add('ph'+i);e.style.display='block';e.style.width=w+'px';
+  e.style.transform=`translate(${cx-w/2}px,${cy-w*1.18/2}px) rotate(${r}deg)`;e.style.opacity=op;}
+function polFace(i,cx,cy,w,r){ // screen position of main character's face in polaroid i
+  const pad=22*w/ (w) ;const inner=w-44, f=PH[i][2];const lx=-w/2+22+f[0]*inner, ly=-w*1.18/2+22+f[1]*inner;
+  const a=r*PI/180;return [cx+lx*Math.cos(a)-ly*Math.sin(a), cy+lx*Math.sin(a)+ly*Math.cos(a)]}
+// ---------- vector overlay ----------
+function seg(a,b){const n=Math.max(2,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/20));const o=[];for(let i=0;i<=n;i++)o.push([lerp(a[0],b[0],i/n),lerp(a[1],b[1],i/n)]);return o}
+function bez(p0,c1,c2,p3,n=30){const o=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;o.push([u*u*u*p0[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*p3[1]])}return o}
+function circ(cx,cy,rx,ry,a0=-PI/2,n=48,sw=2*PI){const o=[];for(let i=0;i<=n;i++){const a=a0+sw*i/n;o.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)])}return o}
+function cat(p){if(p.length<2)return'';let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;for(let i=0;i<p.length-1;i++){const p0=p[Math.max(i-1,0)],p1=p[i],p2=p[i+1],p3=p[Math.min(i+2,p.length-1)];
+  d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}return d}
+function part(p,k){if(k>=1)return p;if(k<=0)return[];let L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const T=L[L.length-1]*k,o=[p[0]];
+  for(let i=1;i<p.length;i++){if(L[i]<=T)o.push(p[i]);else{const q=(T-L[i-1])/(L[i]-L[i-1]);o.push([lerp(p[i-1][0],p[i][0],q),lerp(p[i-1][1],p[i][1],q)]);break}}return o}
+function S(p,o={}){const q=part(p,o.p??1);if(q.length<2)return'';const j=q.map((v,i)=>[v[0]+(o.a??1)*hash((o.seed??1)*13+i*1.7),v[1]+(o.a??1)*hash((o.seed??1)*7+i*2.3+11)]);
+  return `<path d="${cat(j)}" fill="${o.fill&&(o.p??1)>=1?o.fill:'none'}" stroke="${o.c??INK}" stroke-width="${o.w??6}" stroke-linecap="round" stroke-linejoin="round" opacity="${o.op??1}"/>`}
+function cloud(cx,cy,w,h,p,seed){const n=70,o=[];for(let i=0;i<=n;i++){const a=-PI/2+2*PI*i/n,b=1+.08*Math.abs(Math.sin(a*5));o.push([cx+w/2*b*Math.cos(a),cy+h/2*b*Math.sin(a)])}return S(o,{p,w:5,seed,fill:WH,a:.8})}
+function htxt(x,y,s,fs,c=INK,op=1,an='middle'){return `<text x="${x}" y="${y}" font-family="Hand" font-weight="700" font-size="${fs}" fill="${c}" text-anchor="${an}" opacity="${op}">${s}</text>`}
+function reveal(inner,x,y,w,h,p,id){if(p<=0)return'';if(p>=1)return inner;return `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w*p}" height="${h}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`}
+function sparks(x,y,p,a0=-2.4,c=BU){let s='';for(let k=0;k<3;k++){const a=a0+k*.45;s+=S(seg([x+Math.cos(a)*30,y+Math.sin(a)*30],[x+Math.cos(a)*75,y+Math.sin(a)*75]),{p:cl(p*3-k*.4),w:6,c,seed:50+k})}return s}
+// ---------- captions ----------
+const WD=WORDS; // [word,start,end]
+function wordsIn(t0,t1){return WD.filter(w=>w[1]>=t0-.05&&w[1]<t1)}
+const KEY=new Set(['budućnost.','2036.','fotografije','putovanja','rođendana','venčanja','Porodičnih','nasmejali.','srećni,','zubi.','Jednog','dana.','10','2026.','trenutku.','odložili','danas','sebe.','od']);
+// phrase groups for full captions (start,end)
+const PHR=[[1.6,5.8],[5.8,7.6],[7.6,11.9],[11.9,13.9],[13.9,16.2],[16.25,18.2],[18.25,19.9],[19.9,22.1],[22.1,26.25],[26.3,28.9],[28.9,31.9],[32.3,34.8],[34.8,37.7],[37.7,39.2],[39.25,42.0],[42.0,45.2],[45.3,47.0],[47.1,49.6],[49.7,52.0],[52.0,54.5],[54.6,57.5],[57.5,60.4]];
+function phraseAt(t){for(const p of PHR)if(t>=p[0]-.15&&t<p[1]+.1)return p;return null}
+// ---------- scene timeline (shared) ----------
+function bubbles(t,cx0,cy0,s){let o='';const fo=1-P(t,39.0,39.5);
+  const B=[[34.87,[cx0,cy0],420*s,170*s,'Jednog dana…'],[35.83,[cx0+20*s,cy0+215*s],490*s,170*s,'Još samo ovo da prođe…'],[37.75,[cx0,cy0+430*s],440*s,170*s,'Pa ću ih srediti…']];
+  B.forEach(([t0,c,bw,bh,s1],i)=>{const q=eo(P(t,t0-.25,t0+.35));if(q>0)o+=`<g opacity="${fo}">${cloud(c[0],c[1],bw,bh,q,20+i)}${q>.7?htxt(c[0],c[1]+18*s,s1,(i==1?52:58)*s,INK,cl((q-.7)*4)):''}</g>`});return o}
+const GRID=[[285,760,-4],[795,745,3],[290,1290,3],[795,1305,-3]], PT=[11.92,14.02,16.28,18.30];
+function story(t,o){ // o: {scale, yoff, captionTop}
+  const S0=o.scale??1, Y0=o.yoff??0; let ov='';
+  const X=(x)=>540+(x-540)*S0, Yp=(y)=>960+(y-960)*S0+Y0;
+  // A: sign 0-7.6 (also 44-47 rewind)
+  if(t<7.9){const k=1+.05*P(t,0,7.6);const w=920*S0*k;const cx=X(560),cy=Yp(1180);
+    img('sign',cx,cy,w,{wipe:eo(P(t,.15,1.3)),dir:1,op:1-P(t,7.4,7.9)});
+    if(V==='viral2'){ov+=signTxt('sign',cx,cy,w,'2036.',eo(P(t,5.8,6.7)),'r1');const sp=pt('sign',cx,cy,w,.86,.33);if(t>5.9&&t<7.4)ov+=sparks(sp[0],sp[1],P(t,5.95,6.4),-2.1);}
+    else{const sp=pt('sign',cx,cy,w,.665,.415);const fs=150*w/1792*1.62;
+    ov+=reveal(htxt(sp[0],sp[1]+fs*.35,'2036.',fs),sp[0]-fs*1.6,sp[1]-fs,fs*3.2,fs*1.6,eo(P(t,5.8,6.7)),'r1');
+    if(t>5.9&&t<7.4)ov+=sparks(sp[0]+fs*1.5,sp[1]-fs*.6,P(t,5.95,6.4),-2.1);}
+  }
+  // B: holding photos 7.4-12.2 push in
+  if(t>7.3&&t<12.3){const z=1+1.1*eio(P(t,8.2,12.1));const fx=.37,fy=.5;const w=920*S0*z;
+    const cx=X(540)+( .5-fx)*w*0+(-(fx-.5)*w)*(z-1)/(z) ,cy=Yp(1150)-(fy-.5)*w*1.34*(z-1)/z;
+    img('photos',cx,cy,w,{wipe:eo(P(t,7.35,8.1)),dir:-1,op:1-P(t,11.8,12.3),seed:7});}
+  // C/D: polaroids 11.8-26.8
+  if(t>11.7&&t<27.0){const gs=S0, fade=1-P(t,26.3,26.9);
+    for(let i=3;i>=0;i--){} // draw order
+    const order=[0,1,2,3];
+    order.forEach(i=>{const t0=PT[i],t1=(i<3?PT[i+1]:19.9);if(t<t0-.2)return;
+      const inn=ebk(P(t,t0-.2,t0+.45)),toGrid=eio(P(t,t1-.35,t1+.4));
+      const bigW=820*gs, gW=470*gs;const g=GRID[i];
+      const cx=lerp(540,X(g[0]),toGrid),cy=lerp(Yp(1010)+(1-inn)*260,Yp(g[1]),toGrid),w=lerp(bigW,gW,toGrid),r=lerp((i%2?3:-3)+(1-inn)*12,g[2],toGrid);
+      pol(i,cx,cy,w,r,cl(inn*1.6)*fade);
+      const ring=eo(P(t,22.6+i*.55,23.2+i*.55));if(ring>0&&toGrid>=1){const f=polFace(i,cx,cy,w,r);ov+=`<g opacity="${fade}">`+S(circ(f[0],f[1],62*gs,68*gs,-PI*.6,50,2.15*PI),{p:ring,w:7,c:BU,seed:30+i,a:1.6})+'</g>'}
+    });
+    // put active (big) one on top
+    PT.forEach((t0,i)=>{const t1=(i<3?PT[i+1]:19.9);EL['ph'+i].style.zIndex=(t>t0-.2&&t<t1+.4)?5:1});
+  }
+  // E: sad 26.3-32.6
+  if(t>26.2&&t<32.7){const z=1+.35*eio(P(t,27,32.4));const w=900*S0*z;const cx=X(540)-(.36-.5)*0,cy=Yp(1170)+ (0.5-.34)*w*1.34*(z-1)/z*0;
+    img('sad',X(540)+(.5-.52)*w*(z-1)/z,Yp(1160)+(.5-.33)*1.34*w*(z-1)/z,w,{wipe:eo(P(t,26.25,27.0)),dir:1,seed:9,op:1-P(t,32.2,32.7)});}
+  // F: thinking 32.2-39.5 and callback 47-49.8
+  if(t>32.1&&t<39.6){const w=860*S0;img('think',X(420),Yp(1260),w,{wipe:eo(P(t,32.15,32.9)),dir:-1,seed:11,op:1-P(t,39.2,39.6)});
+    ov+=bubbles(t,X(690),Yp(560),S0);}
+  if(t>46.9&&t<50.0){const z=1+.12*P(t,47,49.8);img('think',X(470),Yp(1220),860*S0*z,{op:.5*Math.min(P(t,46.9,47.3),1-P(t,49.6,50))});}
+  // G: calendar 39.3-44.4 with year counter
+  if(t>39.2&&t<44.6){const op=Math.min(P(t,39.2,39.6),1-P(t,44.1,44.6));const sh=(t>40&&t<41.3)||(t>42.3&&t<43.6)?3*hash(Math.floor(t*30)):0;
+    img('cal',X(540)+sh,Yp(1230),820*S0,{op});
+    let yf; if(t<41.3)yf=2026+10*eio(P(t,39.6,41.3)); else if(t<42.3)yf=2036; else yf=2036-10*eio(P(t,42.3,43.65));
+    const y=Math.round(yf); const col=(t>42.3&&y<=2026)?BU:INK;
+    ov+=htxt(X(540),Yp(640),y+'.',190*S0,col,op);
+    if(t>42.1&&t<44.2){const rp=P(t,42.1,42.8);const c=[X(540),Yp(580)];ov+=S(circ(c[0],c[1],330*S0,160*S0,-PI*.15,56,-1.75*PI),{p:rp,w:7,c:BU,seed:61,a:1.5,op})}
+  }
+  // H: sign returns with 2026 44.2-47.2
+  if(t>44.1&&t<47.3){const w=920*S0;const cx=X(560),cy=Yp(1180);img('sign',cx,cy,w,{wipe:eo(P(t,44.1,44.8)),dir:1,seed:13,op:1-P(t,46.9,47.3)});
+    const sp=pt('sign',cx,cy,w,.665,.415);const fs=150*w/1792*1.62;
+    ov+=`<g opacity="${1-P(t,46.9,47.3)}">`+reveal(htxt(sp[0],sp[1]+fs*.35,'2026.',fs,BU),sp[0]-fs*1.6,sp[1]-fs,fs*3.2,fs*1.6,eo(P(t,44.6,45.4)),'r2')+(t>45.3?sparks(sp[0]+fs*1.5,sp[1]-fs*.6,P(t,45.35,45.8),-2.1):'')+'</g>';}
+  // I: step 49.6-54.8
+  if(t>49.5&&t<55.0){const dx=60*eio(P(t,50,54.6));img('step',X(520)+dx,Yp(1180),880*S0,{wipe:eo(P(t,49.55,50.2)),dir:1,seed:17,op:1-P(t,54.5,55)});
+    if(t>50.55)ov+=sparks(X(700)+dx,Yp(520),P(t,50.6,51.1),-2.2);}
+  // J: sun 54.5-60.8
+  if(t>54.4&&t<61){const z=1+.12*P(t,54.5,60.6);img('sun',X(540),Yp(1080)+100*S0,1080*S0*z*1.02,{op:Math.min(P(t,54.4,55),1-P(t,60.4,61))});}
+  return ov;
+}
+
+// ---------- panorama: one continuous camera along a timeline strip ----------
+function pano(t){let ov='';
+  const K=[[0,540],[7.3,540],[8.3,1640],[11.5,1640],[12.4,2740],[26.0,2740],[26.9,3840],[32.0,3840],[32.9,4940],[39.0,4940],[39.7,6040],[42.3,6040],[43.9,540],[47.2,540],[48.6,900],[49.5,540],[50.4,-560],[54.2,-560],[55.2,-1660],[61,-1660]];
+  let cx=K[0][1];for(let i=0;i<K.length-1;i++){if(t>=K[i][0]&&t<K[i+1][0]){const k=eio(P(t,K[i][0],K[i+1][0]));cx=lerp(K[i][1],K[i+1][1],k);break}if(t>=K[K.length-1][0])cx=K[K.length-1][1]}
+  const X=wx=>wx-cx+540; const blur=(t>42.4&&t<43.8)?Math.sin(P(t,42.4,43.8)*PI):0;
+  
+  const GY=1480; // timeline line
+  ov+=S(seg([X(-2300),GY],[X(6700),GY]),{w:5,seed:201,a:.6});
+  const yrs=[[540,'2026.'],[1640,'2027.'],[2740,'2028.–2034.'],[3840,'2035.'],[4940,'2035.'],[6040,'2036.'],[-560,'2026.'],[-1660,'2026.']];
+  [[540,'2036.'],[1640,'2036.'],[2740,'2028.–2034.'],[3840,'2036.'],[4940,'2036.'],[6040,'2026. → 2036.']].forEach(([wx,s],i)=>{if(Math.abs(X(wx)-540)<900){ov+=S(seg([X(wx),GY-18],[X(wx),GY+18]),{w:5,seed:210+i})+htxt(X(wx),GY+80,s,54,TP)}});
+  // scenes
+  if(Math.abs(X(540)-540)<1100){img('sign',X(560),1130,860,{wipe:eo(P(t,.15,1.3)),dir:1});const sp=pt('sign',X(560),1130,860,.665,.415);const fs=150*860/1792*1.62;
+    const yr=t<43?'2036.':'2026.';const c=t<43?INK:BU;
+    if(V==='viral2'){ov+=signTxt('sign',X(560),1130,860,'2026.',eo(P(t,44.4,45.2)),'pr');if(t>45.2&&t<46.8){const q=pt('sign',X(560),1130,860,.86,.33);ov+=sparks(q[0],q[1],P(t,45.25,45.7),-2.1)}}
+    else ov+=reveal(htxt(sp[0],sp[1]+fs*.35,yr,fs,c),sp[0]-fs*1.6,sp[1]-fs,fs*3.2,fs*1.6,t<43?eo(P(t,5.8,6.7)):eo(P(t,44.4,45.2)),'pr');}
+  if(Math.abs(X(1640)-540)<1100)img('photos',X(1640),1130,860,{});
+  if(Math.abs(X(2740)-540)<1100){GRID.forEach((g,i)=>{const t0=PT[i];const k=ebk(P(t,t0-.2,t0+.45));const w=450,cxx=X(2740+(g[0]-540)),cy=g[1]-90+(1-k)*120;
+      if(k>0){pol(i,cxx,cy,w,g[2]+(1-k)*10,cl(k*1.6));const ring=eo(P(t,22.6+i*.55,23.2+i*.55));if(ring>0){const f=polFace(i,cxx,cy,w,g[2]);ov+=S(circ(f[0],f[1],62,68,-PI*.6,50,2.15*PI),{p:ring,w:7,c:BU,seed:30+i,a:1.6})}}});}
+  if(Math.abs(X(3840)-540)<1100)img('sad',X(3840),1120,860,{});
+  if(Math.abs(X(4940)-540)<1100){img('think',X(4800),1150,800,{});if(t>34&&t<39.6)ov+=bubbles(t,X(5060),520,1)}
+  if(Math.abs(X(6040)-540)<1100){img('cal',X(6040),1150,760,{});let yf=t<41.3?2026+10*eio(P(t,39.6,41.3)):(t<42.3?2036:2036-10*eio(P(t,42.3,43.65)));
+    ov+=htxt(X(6040),560,Math.round(cl(yf,2026,2036))+'.',190,INK);}
+  if(Math.abs(X(-560)-540)<1100)img('step',X(-560),1140,840,{});
+  if(Math.abs(X(-1660)-540)<1200)img('sun',X(-1660),1000,1080,{});
+  if(t>42.5&&t<43.8){for(let k=0;k<6;k++)ov+=S(seg([200+k*130,900+((k*37)%5)*90],[330+k*130,900+((k*37)%5)*90]),{w:5,c:TP,seed:300+k,op:Math.sin(P(t,42.5,43.8)*PI)})}
+  if(V!=='viral2'&&t>42.3&&t<44.2)ov+=S(circ(540,620,260,110,-PI*.15,56,-1.75*PI),{p:P(t,42.3,43.0),w:7,c:BU,seed:61,a:1.5,op:1-P(t,43.8,44.2)});
+  return ov}
+// ---------- per-version caption renderers ----------
+function capKey(t,top){ // short key captions at top
+  const CAPS=[[1.6,5.7,'Zamislite da možete da vidite<br><i>svoju budućnost.</i>'],[7.6,11.8,'Gledate <i>fotografije</i><br>iz prethodnih 10 godina.'],[11.9,13.9,'Sa <i>putovanja</i>…'],[14.0,16.2,'Sa prvog <i>rođendana</i><br>svog deteta.'],[16.25,18.2,'Sa <i>venčanja</i><br>najboljeg prijatelja.'],[18.25,19.9,'<i>Porodičnih</i> okupljanja.'],[19.95,22.1,'Gledate sve te lepe trenutke…'],[22.15,26.25,'…i ni na jednoj fotografiji<br>se <i>niste nasmejali.</i>'],[26.3,28.9,'Ne zato što niste<br>bili srećni,'],[28.95,31.9,'već zato što vam se<br>nisu sviđali <i>vaši zubi.</i>'],[32.35,34.75,'Koliko puta ste sebi rekli…'],[39.25,42.0,'I tako je prošlo<br><i>10 godina.</i>'],[42.1,44.1,'Vratimo se u <i>2026.</i>'],[45.3,47.0,'Baš u ovom trenutku.'],[47.1,49.6,'Da li biste ponovo<br><i>odložili</i> tu odluku?'],[49.7,54.4,'Možda je upravo <i>danas</i> dan<br>u koji biste želeli da se vratite.']];
+  let h='';for(const c of CAPS){if(t>=c[0]-.1&&t<=c[1]+.1){const k=Math.min(P(t,c[0]-.1,c[0]+.25),1-P(t,c[1]-.15,c[1]+.1));
+    h=`<div class="cap" style="left:70px;right:70px;top:${top}px;text-align:center;font-size:62px;line-height:1.2;opacity:${k};transform:translateY(${(1-k)*16}px)">${c[2]}</div>`}}return h}
+function closing(t,top,size=74){const L=[['Da bismo bili dobri',54.65],['za sve ostale,',56.3],['prvo treba da počnemo',57.6],['<i>od sebe.</i>',59.4]];
+  let h=`<div class="cap" style="left:80px;right:80px;top:${top}px;font-size:${size}px;line-height:1.14;color:#171717">`;
+  L.forEach(([s,t0])=>{const k=eo(P(t,t0-.1,t0+.45));h+=`<div style="opacity:${k*(1-P(t,60.4,61))};transform:translateY(${(1-k)*20}px)">${s}</div>`});
+  return h+'</div>'}
+function closingWords(t,top,size){const L=[[],[],[],[]];const ws=WD.filter(w=>w[1]>=54.5);
+  const br=['dobri','ostale,','počnemo'];let li=0;ws.forEach(w=>{L[li].push(w);if(br.includes(w[0]))li++});
+  let h=`<div class="cap" style="left:80px;right:80px;top:${top}px;font-size:${size}px;line-height:1.14;color:#171717">`;const fo=1-P(t,60.4,61);
+  L.forEach((ln,i)=>{h+='<div>'+ln.map(w=>{const e=eio(P(t,w[1]-.12,w[1]+.3));const key=(w[0]==='od'||w[0]==='sebe.');
+    return `<span class="w" style="opacity:${e*fo};transform:translateY(${(1-e)*12}px)">${key?'<i>'+w[0]+'</i>':w[0]}</span>`}).join(' ')+'</div>'});
+  return h+'</div>'}
+function closingUL(t,top,size=74){const x=80,y=top+size*1.14*3+size*1.02;return S(bez([x,y],[x+110,y+12],[x+220,y-8],[x+320,y+4]),{p:eo(P(t,59.7,60.3)),w:7,c:BU,seed:91,a:1}).replace('opacity="1"',`opacity="${1-P(t,60.4,61)}"`)}
+// full captions: phrase block, words appear on time, placed in a free zone per time
+function zoneAt(t){ // returns [top, align, size] free area that never meets the art
+  if(t<7.6)return[230,'left',70]; if(t<12)return[200,'center',66]; if(t<20)return[170,'center',66]; if(t<26.3)return[150,'center',62];
+  if(t<32.3)return[200,'center',64]; if(t<39.3)return[190,'left',64]; if(t<44.2)return[150,'center',64]; if(t<47.1)return[230,'left',70];
+  if(t<49.7)return[220,'center',66]; if(t<54.6)return[200,'left',68]; return null}
+function capFull(t){const p=phraseAt(t);if(!p)return'';const z=zoneAt(t);if(!z)return'';
+  // during bubbles, the bubbles carry the words -> skip
+  if(t>34.7&&t<39.2)return'';
+  const ws=wordsIn(p[0],p[1]);if(!ws.length)return'';const out=1-P(t,p[1]-.1,p[1]+.15);
+  let h='';ws.forEach((w,i)=>{const k=eo(P(t,w[1]-.08,w[1]+.22));const key=KEY.has(w[0]);
+    h+=`<span class="w" style="opacity:${k};transform:translateY(${(1-k)*18}px)${key?';color:#783B3B;font-style:italic':''}">${w[0]} </span>`});
+  const side=z[1]==='left'?'left:80px;right:300px;text-align:left':'left:70px;right:70px;text-align:center';
+  return `<div class="cap" style="${side};top:${z[0]}px;font-size:${z[2]}px;line-height:1.18;opacity:${out}">${h}</div>`}
+// reference-style caption: one line at bottom, bold italic, typing on
+function capRef(t){const p=phraseAt(t);if(!p)return'';const ws=wordsIn(p[0],p[1]);const out=1-P(t,p[1]-.05,p[1]+.1);
+  let h='';ws.forEach(w=>{if(t>=w[1]-.05)h+=w[0]+' '});
+  return `<div class="cap" style="left:60px;right:60px;top:1500px;text-align:center;font-family:PF;font-weight:800;font-style:italic;font-size:58px;line-height:1.22;color:#783B3B;opacity:${out};
+    text-shadow:0 0 1px #41403E">${h}</div>`}
+// viral: 1-3 words big, center-low, pop
+function capViral(t){const cur=WD.filter(w=>t>=w[1]-.05&&t<w[2]+.35);if(!cur.length)return'';
+  // chunk: words that start within 0.55s window of the latest
+  const last=cur[cur.length-1];const chunk=WD.filter(w=>w[1]<=last[1]+.001&&w[1]>last[1]-.6&&t>=w[1]-.05).slice(-3);
+  const k=ebk(P(t,chunk[chunk.length-1][1]-.05,chunk[chunk.length-1][1]+.18));
+  const words=chunk.map(w=>{const key=KEY.has(w[0]);return `<span style="${key?'color:#783B3B;font-style:italic;':''}">${w[0].toUpperCase().replace(/[.,?]$/,'')}</span>`}).join(' ');
+  return `<div class="cap" style="left:40px;right:40px;top:190px;text-align:center;font-family:Jost;font-weight:800;font-size:88px;line-height:1.05;color:#171717;letter-spacing:-.01em;
+   transform:scale(${.8+.2*k});opacity:${cl(k*1.5)};text-shadow:0 4px 0 #F5F2EC,0 -4px 0 #F5F2EC,4px 0 0 #F5F2EC,-4px 0 0 #F5F2EC,0 10px 24px rgba(23,23,23,.18)">${words}</div>`}
+
+// ---------- viral2 helpers ----------
+function signTxt(k,cx,cy,w,yr,p,id){const sp=pt(k,cx,cy,w,.681,.385);const fs=185*w/1792;
+  const t=`<text x="${sp[0]}" y="${sp[1]+fs*.36}" font-family="Hand" font-weight="700" font-size="${fs}" fill="#FFFDF8" stroke="#171717" stroke-width="${fs*.07}" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" transform="rotate(-3.5 ${sp[0]} ${sp[1]})">${yr}</text>`;
+  return reveal(t,sp[0]-fs*1.4,sp[1]-fs,fs*2.8,fs*1.8,p,id)}
+const GROUPS=(()=>{const G=[];let cur=[];const ws=WD.filter(w=>w[1]<54.4);
+  const big=new Set(['nasmejali.']);
+  for(let i=0;i<ws.length;i++){const w=ws[i],nx=ws[i+1];
+    if(big.has(w[0])){if(cur.length)G.push(cur);G.push([w]);cur=[];continue}
+    cur.push(w);const brk=/[.,?]$/.test(w[0])||!nx||nx[1]-w[2]>.35||cur.length>=3||(nx&&big.has(nx[0]));
+    if(brk){G.push(cur);cur=[]}}
+  if(cur.length)G.push(cur);
+  const R=G.map((g,i)=>({w:g,t0:g[0][1],t1:(i+1<G.length?Math.min(G[i+1][0][1],g[g.length-1][2]+1.2):g[g.length-1][2]+1)}));
+  R.forEach((g,i)=>{if(g.w[0][0]==='nasmejali.'){g.t1=26.85;if(R[i+1])R[i+1].t0=26.85}});return R})();
+function capV2(t){if(t>34.7&&t<39.2)return'';if(t>39.4&&t<42.25)return'';if(t>54.4)return'';
+  const g=GROUPS.find(g=>t>=g.t0-.12&&t<g.t1);if(!g)return'';
+  const out=1-P(t,g.t1-.18,g.t1);const big=g.w.length==1&&g.w[0][0]==='nasmejali.';
+  const words=g.w.map(w=>{const ws=Math.max(w[1],g.t0+.08);const k=P(t,ws-.12,ws+.28),e=eio(k);const key=KEY.has(w[0]);
+    const sc=key?(.9+.1*ebk(k)):1;
+    return `<span class="w" style="opacity:${e};transform:translateY(${(1-e)*14}px) scale(${sc})">${key?'<i>'+w[0]+'</i>':w[0]}</span>`}).join(' ');
+  const fs=big?150:82;
+  return `<div class="cap" style="left:60px;right:60px;top:${big?310:340}px;text-align:center;font-family:PF;font-weight:500;font-size:${fs}px;line-height:1.1;color:#171717;opacity:${out};
+   text-shadow:0 0 22px #F5F2EC,0 0 8px #F5F2EC">${words}</div>`}
+// ---------- render ----------
+const DUR=64;
+window.render=function(t,hasClip){SHOWN=new Set();let ov='',tx='';
+  const flash=document.getElementById('flash');flash.style.opacity=0;document.getElementById('stage').style.transform='';
+  if(V==='ilustr'||V==='full'){ov+=story(t,{scale:.92,yoff:110});
+    if(V==='ilustr')tx+=capKey(t,170);else tx+=capFull(t);
+    if(t>54.5){tx+=closing(t,170);ov+=closingUL(t,170)}}
+  else if(V==='video'){
+    if(!hasClip)ov+=story(t,{scale:.92,yoff:110}); else {
+      if(t>32.1&&t<39.6)ov+=bubbles(t,690,520,1);
+      if(t>39.2&&t<44.3){let yf=t<41.3?2026+10*eio(P(t,39.6,41.3)):(t<42.3?2036:2036-10*eio(P(t,42.3,43.65)));const y=Math.round(yf);
+        ov+=htxt(540,520,y+'.',190,(t>42.3&&y<=2026)?BU:INK,Math.min(P(t,39.2,39.6),1-P(t,43.9,44.3)));
+        if(t>42.1&&t<44.2)ov+=S(circ(540,460,330,160,-PI*.15,56,-1.75*PI),{p:P(t,42.1,42.8),w:7,c:BU,seed:61,a:1.5});}
+      if(t>5.8&&t<7.5)ov+=reveal(htxt(540,470,'2036.',190),300,300,480,260,eo(P(t,5.8,6.6)),'rv');
+    }
+    tx+=capKey(t,170); if(t>54.5){tx+=closing(t,170);ov+=closingUL(t,170)}}
+  else if(V==='pano'){ov+=pano(t);tx+=capKey(t,170);if(t>54.5){tx+=closing(t,170);ov+=closingUL(t,170)}}
+  else if(V==='viral2'){
+    if(t<1.65){ov+=story(24.9,{scale:.84,yoff:50});
+      tx+=`<div class="cap" style="left:60px;right:60px;top:330px;text-align:center;font-family:PF;font-weight:500;font-size:86px;line-height:1.08;color:#171717">Šta ne valja<br><i>na ovim slikama?</i></div>`;}
+    else{
+      const beats=[5.9,11.92,14.02,16.28,18.30,25.5,30.75,40.49,43.65,50.61,59.43];let pz=0;for(const b of beats){const d=t-b;if(d>=0&&d<.35)pz=Math.max(pz,(1-d/.35))}
+      document.getElementById('stage').style.transform=`scale(${1+.04*pz})`;
+      if(t>=42.3&&t<47.2){ov+=pano(t);}
+      else if(!hasClip){ov+=story(t,{scale:.92,yoff:60});}
+      if(hasClip&&t>32.1&&t<39.6)ov+=bubbles(t,745,400,.9);
+      if(hasClip&&t>39.2&&t<42.3){const y=Math.round(2026+10*eio(P(t,39.6,41.3)));ov+=htxt(540,470,y+'.',170,INK,P(t,39.2,39.6));}
+      tx+=capV2(t);
+      if(t>54.5){tx+=closingWords(t,330,70);ov+=closingUL(t,330,70)}
+      for(const b of [11.92,14.02,16.28,18.30]){const d=t-b;if(d>=-.05&&d<.18)flash.style.opacity=.55*(1-Math.abs(d)/.18)}
+    }}
+  else if(V==='ref'){ // small centred art, generous ivory, single caption line bottom
+    ov+=story(t,{scale:.74,yoff:-120});tx+=capRef(t);
+    if(t>54.5)tx+='';}
+  else if(V==='viral'){
+    // pattern interrupt hook: 0-1.6 show the circled grid + hook text, then story
+    let tt=t;
+    if(t<1.65){ // hook frame: all four photos, circles already drawn
+      const fake=24.9; ov+=story(fake,{scale:.92,yoff:40});
+      tx+=`<div class="cap" style="left:50px;right:50px;top:150px;text-align:center;font-family:Jost;font-weight:800;font-size:76px;line-height:1.05;color:#171717">ŠTA NE VALJA NA<br><span style="color:#783B3B">OVIM SLIKAMA?</span></div>`;
+    } else {
+      // punch zoom on key beats
+      const beats=[5.9,11.92,14.02,16.28,18.30,25.5,30.75,40.49,43.65,50.61,59.43];let pz=0;for(const b of beats){const d=t-b;if(d>=0&&d<.35)pz=Math.max(pz,(1-d/.35))}
+      document.getElementById('stage').style.transform=`scale(${1+.045*pz})`;
+      ov+=story(t,{scale:.92,yoff:60});if(t<54.4)tx+=capViral(t);
+      if(t>54.5){tx+=closing(t,150,70);ov+=closingUL(t,150,70)}
+      // shutter flashes on photos
+      for(const b of [11.92,14.02,16.28,18.30]){const d=t-b;if(d>=-.05&&d<.18)flash.style.opacity=.55*(1-Math.abs(d)/.18)}
+      // corner year tag
+      let yr=t<39.3?'2036':(t<41.3?String(Math.round(2026+10*eio(P(t,39.6,41.3)))):(t<42.3?'2036':(t<43.65?String(Math.round(2036-10*eio(P(t,42.3,43.65)))):'2026')));
+      if(t<60.4)tx+=`<div class="cap" style="right:60px;top:70px;font-family:Hand;font-weight:700;font-size:52px;color:${t>43.6?'#783B3B':'#A39A90'}">${yr}.</div>`;
+    }
+  }
+  // smile payoff + end card (all versions)
+  if(t>60.3){const k=eo(P(t,60.3,60.9));img('smile',540,1020,860,{op:k*(1-P(t,62.0,62.5))});}
+  for(const k in EL){if(!SHOWN.has(k))EL[k].style.display='none'}
+  document.getElementById('ov').innerHTML=ov;document.getElementById('txt').innerHTML=tx;
+  const e=document.getElementById('end');e.style.opacity=P(t,62.0,62.6);
+  document.getElementById('ul2').innerHTML=S(bez([0,10],[150,24],[300,0],[470,14]),{p:eo(P(t,62.6,63.2)),w:8,c:BU,seed:92,a:1});
+};
+
+// ---------- AI video clip mode ----------
+const CLV=[['c2',7.35,12.0,145,0],['c3',26.25,29.0,90,0],['cm',28.9,32.3,121,0],['c4',32.15,39.45,193,0],['c5',39.25,42.3,121,0],['ch',47.0,49.7,121,0],['c6',49.5,54.6,145,0]];
+const CL0=[['c1',0,7.55,145,0],['c2',7.35,12.0,145,0],['c3',26.25,32.5,193,0],['c4',32.15,39.45,193,0],['c5',39.25,42.3,121,0],['c5',42.3,44.2,121,1],['c6',49.5,54.6,145,0],['c7',54.45,60.5,145,0]];
+async function clipLayer(t){const CL=V==='viral2'?CLV:CL0;const v=document.getElementById('vid');let c=null;for(const k of CL){if(t>=k[1]&&t<k[2]){c=k;break}}
+  if(!c){v.style.display='none';return false}
+  let q=(t-c[1])/(c[2]-c[1]);if(c[4])q=1-q;const idx=Math.min(c[3],Math.max(1,Math.floor(q*(c[3]-1))+1));
+  const src=`clips/fr_${c[0]}/${String(idx).padStart(4,'0')}.jpg`;if(!v.src.endsWith(src)){v.src=src;await v.decode().catch(()=>{})}
+  const SC={c1:.9,c2:.74,c3:.74,c4:.95,c5:.78,c6:.74,c7:1,cm:.72,ch:.6}[c[0]];if(V==='viral2'&&t>42.3&&t<47.2){v.style.display='none';return false}v.style.transformOrigin='50% 100%';v.style.transform=`scale(${SC})`;v.style.webkitMaskImage=v.style.maskImage=(V==='viral2'&&(c[0]==='ch'||c[0]==='cm'))?'radial-gradient(ellipse 70% 62% at 50% 52%, #000 72%, transparent 100%)':'none';v.style.display='block';const fi=Math.min(P(t,c[1],c[1]+.35),1-P(t,c[2]-.3,c[2]));v.style.opacity=(c[1]<.1)?Math.min(1,1-P(t,c[2]-.3,c[2])):fi;return true}
+window.renderV=async function(t){const has=await clipLayer(t);render(t,has)};
+window.DUR=DUR;render(0);
+</script></body></html>
