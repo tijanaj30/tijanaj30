@@ -46,7 +46,7 @@ function hash(n){n=Math.sin(n*12.9898+78.233)*43758.5453;return (n-Math.floor(n)
 // ---------- assets ----------
 const A={sign:['ai/s10_w.jpg',1792,2400],photos:['ai/s01_w.jpg',1792,2400],sad:['ai/s12_w.jpg',1792,2400],think:['ai/s06_w.jpg',1792,2400],
  cal:['ai/s11_w.jpg',2048,2048],step:['ai/s07_w.jpg',1792,2400],sun:['ai/s09_w.jpg',1536,2752],smile:['ai/s08_w.jpg',1792,2400],mirror:['ai/s20_w.jpg',1792,2400],hour:['ai/s21_w.jpg',1792,2400],char:['ai/char_w.jpg',2048,2048]};
-const PH=[['ai/s02_w.jpg','2028.',[.62,.38]],['ai/s03_w.jpg','2030.',[.77,.37]],['ai/s04_w.jpg','2032.',[.79,.46]],['ai/s05_w.jpg','2034.',[.71,.64]]];
+const PH=[['ai/s02_w.jpg','2028.',[.62,.38]],['ai/s03_w.jpg','2030.',[.77,.37]],['ai/s04_w.jpg','2032.',[.79,.46]],['ai/s05_w.jpg','2034.',[.66,.63]]];
 const EL={};const LAY=document.getElementById('layers');
 for(const k in A){const im=document.createElement('img');im.src=A[k][0];im.className='L';im.style.width=A[k][1]+'px';LAY.appendChild(im);EL[k]=im}
 PH.forEach((p,i)=>{const d=document.createElement('div');d.className='pol';d.innerHTML=`<img src="${p[0]}"><div class="yr">${p[1]}</div>`;LAY.appendChild(d);EL['ph'+i]=d});
