@@ -29,10 +29,12 @@ html,body{width:1080px;height:1920px;background:transparent;overflow:hidden}
  <div id="grad" class="abs" style="left:0;right:0;bottom:0;height:900px;background:linear-gradient(180deg,rgba(23,23,23,0),rgba(23,23,23,.28) 45%,rgba(23,23,23,.5))"></div>
  <div id="cap" class="abs"></div>
  <div id="vcap" class="abs"></div>
- <div id="flare" class="abs" style="pointer-events:none;opacity:0;mix-blend-mode:screen">
-  <div id="fl1" style="position:absolute;width:1700px;height:1700px;left:-300px;top:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,244,222,1) 0%,rgba(255,214,160,.85) 18%,rgba(255,170,90,.35) 42%,rgba(255,150,80,0) 68%)"></div>
-  <div id="fl2" style="position:absolute;left:-200px;width:1480px;height:26px;top:900px;border-radius:20px;background:linear-gradient(90deg,rgba(255,220,170,0),rgba(255,248,235,.95) 50%,rgba(255,220,170,0));filter:blur(4px)"></div>
-  <div id="fl3" class="abs" style="background:rgba(255,247,235,1)"></div></div>
+ <div id="flare" class="abs" style="inset:0;pointer-events:none;opacity:0;overflow:hidden">
+  <div id="fa" style="position:absolute;width:1500px;height:2300px;left:-200px;top:-200px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,250,235,1) 0%,rgba(255,200,90,.95) 16%,rgba(255,120,30,.75) 36%,rgba(220,50,10,.35) 58%,rgba(160,20,0,0) 75%);filter:blur(30px)"></div>
+  <div id="fb" style="position:absolute;width:900px;height:1400px;left:300px;top:300px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,170,40,.9) 0%,rgba(255,80,20,.55) 40%,rgba(200,30,0,0) 72%);filter:blur(40px)"></div>
+  <div id="fc" style="position:absolute;width:700px;height:900px;left:-100px;top:1000px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,220,120,.9) 0%,rgba(255,110,30,.5) 45%,rgba(200,40,0,0) 75%);filter:blur(36px)"></div>
+  <div id="fs" style="position:absolute;left:-300px;width:1700px;height:34px;top:880px;border-radius:30px;background:linear-gradient(90deg,rgba(255,160,60,0),rgba(255,250,230,1) 50%,rgba(255,160,60,0));filter:blur(5px)"></div>
+  <div id="fw" class="abs" style="inset:0;background:rgba(255,236,200,1)"></div></div>
  <div id="end" class="abs">
    <img src="logo_orig.png" style="width:240px;margin-bottom:60px">
    <div id="endt" class="ttl" style="text-align:center"></div>
@@ -49,10 +51,13 @@ document.getElementById('hookt').innerHTML=D.hook.html;
 document.getElementById('endt').innerHTML=D.end.html;
 if(D.end.cta)document.getElementById('cta').innerHTML=`<div style="font-family:Jost;font-weight:400;font-size:30px;letter-spacing:.3em;text-transform:uppercase;color:#F5F2EC;background:#783B3B;border-radius:60px;padding:26px 56px">${D.end.cta} &nbsp;→</div>`;
 window.render=function(t){
-  {const TC=FLARE,u=(t-TC);const on=P(t,TC-.28,TC-.02)*(1-P(t,TC+.05,TC+.45));const fl=document.getElementById('flare');fl.style.opacity=on;
-   document.getElementById('fl1').style.transform=`translateX(${-500+1400*P(t,TC-.3,TC+.45)}px) scale(${.7+.6*on})`;
-   document.getElementById('fl2').style.transform=`translateX(${-300+600*P(t,TC-.3,TC+.45)}px) scaleX(${.5+on})`;
-   document.getElementById('fl3').style.opacity=Math.max(0,1-Math.abs(u)/.12)*.85;}
+  {const TC=FLARE,u=t-TC;const on=P(t,TC-.32,TC-.04)*(1-P(t,TC+.08,TC+.5));const fl=document.getElementById('flare');fl.style.opacity=on;
+   const q=P(t,TC-.35,TC+.5),fl2=Math.sin(t*47)*.08+Math.sin(t*23)*.06;
+   document.getElementById('fa').style.transform=`translate(${-700+1300*q}px,${200-300*q}px) scale(${.6+.7*on+fl2})`;
+   document.getElementById('fb').style.transform=`translate(${500-900*q}px,${-200+500*q}px) scale(${.7+.6*on-fl2})`;
+   document.getElementById('fc').style.transform=`translate(${-200+900*q}px,${100-600*q}px) scale(${.8+.5*on})`;
+   document.getElementById('fs').style.transform=`translateX(${-400+800*q}px) scaleX(${.4+.9*on})`;document.getElementById('fs').style.opacity=on;
+   document.getElementById('fw').style.opacity=Math.max(0,1-Math.abs(u)/.1)*.9;}
   const h=document.getElementById('hook');h.style.opacity=1-P(t,D.hook.t1-.25,D.hook.t1);document.getElementById('grad').style.opacity=P(t,D.hook.t1-.25,D.hook.t1);
   document.getElementById('hookt').style.transform=`translateY(${(1-eo(P(t,0,.5)))*0}px)`;
   const en=document.getElementById('end');en.style.opacity=P(t,D.end.t0,D.end.t0+.45);

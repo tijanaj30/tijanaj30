@@ -1,9 +1,9 @@
 import json,subprocess,numpy as np,cv2,mediapipe as mp
 from mediapipe.tasks.python import vision, BaseOptions
 TM="zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0:peak=4,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,eq=saturation=0.93"
-segs=json.load(open('v3/segs2.json'));SP=1.06;W,H=1080,1920;XF=4
+segs=json.load(open('v3/segs3.json'));SP=1.06;W,H=1080,1920;XF=4
 # punch-ins only on key points: (start_key, hold_until) in output seconds
-ZK=json.load(open('v3/zoomkeys.json'));ZMAX=1.18;RIN=.55;ROUT=.6
+ZK=json.load(open('v3/zoomkeys3.json'));ZMAX=1.18;RIN=.55;ROUT=.6
 ee=lambda x:x*x*(3-2*x)
 def zoom(t):
     z=1.0
@@ -11,7 +11,7 @@ def zoom(t):
         if a-RIN<=t<=b+ROUT: z=max(z,1+(ZMAX-1)*(ee(min(1,(t-(a-RIN))/RIN)) if t<a else (1 if t<=b else ee(max(0,1-(t-b)/ROUT)))))
     return z
 seg=vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(base_options=BaseOptions(model_asset_path='selfie_multiclass.tflite'),output_confidence_masks=True))
-wr=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-vf','tpad=stop_mode=clone:stop_duration=4','-c:v','libx264','-crf','16','-preset','medium','-pix_fmt','yuv420p','v3/base2.mp4'],stdin=subprocess.PIPE)
+wr=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-vf','tpad=stop_mode=clone:stop_duration=4','-c:v','libx264','-crf','16','-preset','medium','-pix_fmt','yuv420p','v3/base3.mp4'],stdin=subprocess.PIPE)
 def view(f,z):
     cw,ch=W/z,H/z;x0=(W-cw)/2;y0=(H-ch)*0.32
     return cv2.warpAffine(f,np.float32([[z,0,-x0*z],[0,z,-y0*z]]),(W,H),flags=cv2.INTER_CUBIC)
