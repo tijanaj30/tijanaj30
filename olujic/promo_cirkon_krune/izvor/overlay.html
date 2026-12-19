@@ -23,7 +23,7 @@ html,body{width:1080px;height:1920px;background:transparent;overflow:hidden}
      <div class="pf" style="font-style:italic;font-weight:500;font-size:150px;line-height:1.02;color:#783B3B">125 € <span style="font-size:70px;color:#41403E">/ zub</span></div>
    </div></div>
  <!-- 1 price tag -->
- <div id="g1" class="a" style="left:610px;top:1040px;width:440px;transform-origin:50% 0">
+ <div id="g1" class="a" style="display:none;left:610px;top:1040px;width:440px;transform-origin:50% 0">
    <div class="card" style="text-align:center;border-radius:34px;padding:30px 24px 28px;border:3px solid #783B3B">
      <div style="font-family:Jost;font-weight:800;font-size:46px;letter-spacing:.06em;color:#783B3B;line-height:1">PROMO CENA</div>
      <div style="font-family:Jost;font-weight:500;font-size:24px;letter-spacing:.28em;color:#41403E;margin-top:10px">CIRKON KRUNA</div>
@@ -75,7 +75,7 @@ function show(id,t0,t1,from='right'){const e=document.getElementById(id);const i
 let t=0;
 const LST=[['više sporta',20.55],['manje stresa',21.05],['novi osmeh',22.45]];
 window.render=function(tt){t=tt;
-  const hk=1-P(t,1.75,2.1);document.getElementById('hook').style.opacity=hk;document.getElementById('grad').style.opacity=1-hk;
+  const hk=1-P(t,.8,1.05);document.getElementById('hook').style.opacity=hk;document.getElementById('grad').style.opacity=1-hk;
   document.getElementById('g4').dataset.r='rotate(-3deg)';
   show('g1',6.85,10.25,'right');
   const s2=show('g2',10.35,11.95,'left');document.getElementById('g2').style.transform+=` rotate(${-12+12*eo(P(t,10.35,10.8))}deg)`;
@@ -96,7 +96,9 @@ window.render=function(tt){t=tt;
     ${[[-70,-120],[0,-150],[75,-115],[-110,-60],[110,-70]].map(([x,y],i)=>{const k=cl(sp*1.5-i*.12);return `<path transform="translate(${x*k},${y*k-20*k}) scale(${k})" d="M0 -14 C2 -3 3 -2 14 0 C3 2 2 3 0 14 C-2 3 -3 2 -14 0 C-3 -2 -2 -3 0 -14Z" fill="${i%2?'#783B3B':'#C9A66B'}" opacity="${k*(1-P(t,END,END+.3))}"/>`}).join('')}</g>`;
   // captions
   let h='';const c=C.find(c=>t>=c.t0-.12&&t<c.t1);
-  if(c&&t>1.9&&t<END){const out=1-P(t,c.t1-.12,c.t1);
+  if(t>=.85&&t<1.95){const a=ebk(P(t,.9,1.3)),out=1-P(t,1.8,1.95);
+    h=`<div style="opacity:${out*cl(a*1.3)};text-shadow:0 3px 18px rgba(0,0,0,.55)"><div style="font-family:PF;font-weight:500;font-size:74px;color:#fff;line-height:1">Imam</div><div style="display:inline-block;margin-top:14px;background:#783B3B;border-radius:18px;padding:10px 34px 14px;box-shadow:0 18px 40px -14px rgba(23,23,23,.6);transform:scale(${.8+.2*a});text-shadow:none"><span style="font-family:Jost;font-weight:800;font-size:118px;letter-spacing:.03em;color:#F5F2EC;line-height:1;white-space:nowrap">DOBRE VESTI</span></div></div>`}
+  else if(c&&t>1.95&&t<END){const out=1-P(t,c.t1-.12,c.t1);
     const ws=c.w.map(([w,tw])=>{const k=P(t,tw-.1,tw+.25),e=c.k?ebk(k):eio(k);return `<span class="w" style="opacity:${cl(e*1.3)};transform:translateY(${(1-cl(e))*14}px) scale(${c.k?(.86+.14*e):1})">${w}</span>`}).join(' ');
     h=`<div style="opacity:${out};font-family:PF;${c.k?'font-style:italic;font-weight:600;font-size:112px;color:#F5F2EC':'font-weight:500;font-size:74px;color:#fff'};line-height:1.06;text-shadow:0 3px 18px rgba(0,0,0,.6),0 1px 3px rgba(0,0,0,.5)">${ws}${c.k?`<div style="margin:4px auto 0;height:7px;width:${eo(P(t,c.t0+.1,c.t0+.5))*55}%;background:#783B3B;border-radius:4px"></div>`:''}</div>`}
   document.getElementById('cap').innerHTML=h;
