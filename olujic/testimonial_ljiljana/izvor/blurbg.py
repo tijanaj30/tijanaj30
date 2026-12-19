@@ -23,7 +23,7 @@ while True:
     m=cv2.dilate(m,np.ones((9,9),np.uint8)); m=cv2.GaussianBlur(m,(0,0),5)
     if prev is not None: m=np.maximum(m*.6+prev*.4, m*.85)
     prev=m
-    bl=cv2.GaussianBlur(f,(0,0),16)
+    bl=cv2.GaussianBlur(f,(0,0),7)
     o=(f*m[...,None]+bl*(1-m[...,None])).astype(np.uint8)
     wr.stdin.write(o.tobytes()); n+=1
     if lim and n>=lim: break

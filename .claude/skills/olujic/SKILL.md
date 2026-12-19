@@ -71,6 +71,9 @@ Ivory `#F5F2EC` (background) · Warm Beige `#D6CFC4` · Taupe `#A39A90` · Charc
 Animated stick-figure reels have their own skill: `olujic-animirani`.
 
 ## Patient testimonial (Dec 2026, `olujic/testimonial_ljiljana/`)
+- **iPhone footage is HDR (HLG, bt2020, 10-bit)**: tonemap to SDR (`zscale … tonemap=hable … bt709`, see `izvor/cut.py`) — without it colours look washed/"HDR". Keep original colours, no extra grading. Keep the greeting at the start if the client wants it.
+- Background blur: MediaPipe selfie_multiclass mask, blue dental chair kept sharp, **mild** blur (Gaussian σ≈7) — `izvor/blurbg.py`. Use the original colour logo.
+- Music for testimonials: **energetic, inspirational** (`izvor/music_energy.py`, ~112 BPM major), not the sad animated-reel bed; music ≈6 dB under speech, SFX below music.
 - Phone footage is portrait with rotation metadata (1920×1080 + rotate −90) — ffmpeg auto-rotates to 1080×1920; only audio track 0 is usable.
 - Use Whisper **large-v3** for these (medium mis-hears patient speech). Cut: drop the interviewer's filler ("Dobro.") and greetings, remove every pause > 0.3 s by an energy VAD (patient is far from the mic: threshold ≈ −41.5 dBFS on 10 ms frames, pad −0.08/+0.12 s), cut each segment to its own file and concat (a single big trim graph runs out of memory).
 - Look in the new profile palette: gentle grade (saturation .88–.9, slightly warm), ink logo top-left, hook = ivory gradient over the lower half + Jost burgundy label + Playfair title with burgundy italic line; captions Playfair 56 px white + key word big ivory italic with a burgundy underline, soft dark gradient at the bottom, caption block bottom:250px (face is ~500–900 px); end card ivory "Da vas čujemo. / *I razumemo.*". Viral cut: punch-in cycle 1.0/1.16/1.0/1.28, ×1.06 speed, 1–3-word centred chunks, pop only on key words, burgundy "Pišite mi" pill.
