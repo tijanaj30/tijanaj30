@@ -1,6 +1,6 @@
 import subprocess,numpy as np,cv2,mediapipe as mp
 from mediapipe.tasks.python import vision, BaseOptions
-W,H=1080,1920;T0,T1=5.5,11.0
+W,H=1080,1920;T0,T1=4.2,11.0
 seg=vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(base_options=BaseOptions(model_asset_path='/home/user/work/testim/selfie_multiclass.tflite'),output_confidence_masks=True))
 rd=subprocess.Popen(['ffmpeg','-v','error','-ss',str(T0),'-to',str(T1),'-i','base.mp4','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 n=0;prev=None

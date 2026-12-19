@@ -34,6 +34,15 @@ window.render=function(t){let h='';const out=1-P(t,OUT-.35,OUT);
    <div class="a card" style="left:600px;top:1215px;width:420px;padding:22px 18px;border:4px solid #783B3B;opacity:${cl(ks)*out};transform:rotate(4deg) scale(${.7+.3*ks})">
      <div class="J" style="font-size:136px;line-height:.95;color:#171717;white-space:nowrap">125 €</div>
      <div class="J" style="font-weight:700;font-size:38px;color:#783B3B;letter-spacing:.12em">PO ZUBU</div></div>`}
+ if(O==='P'&&LAYER==='back'){const a1=ebk(P(t,4.25,4.7)),a2=ebk(P(t,4.85,5.3)),pl=1+.03*Math.sin(Math.PI*P(t,5.3,5.8));
+  h=`<div class="a" style="left:34px;top:205px;opacity:${out};transform:scale(${pl});transform-origin:0 0">
+   <div class="J" id="pm" style="display:inline-block;font-size:140px;line-height:.92;color:#783B3B;letter-spacing:-.012em;white-space:nowrap;opacity:${cl(a1)};transform:translateY(${(1-cl(a1))*70}px) scale(${.85+.15*a1});transform-origin:0 50%">PROMOTIVNA</div>
+   <div class="J" style="font-size:250px;line-height:.86;color:#783B3B;letter-spacing:.01em;white-space:nowrap;opacity:${cl(a2)};transform:translateY(${(1-cl(a2))*70}px) scale(${.85+.15*a2});transform-origin:0 50%">CENA</div></div>`}
+ if(O==='P'&&LAYER==='front'){const k=ebk(P(t,7.0,7.5));
+  h=`<div class="a card" style="left:610px;top:1050px;width:430px;padding:24px 18px;border:3px solid #783B3B;opacity:${cl(k)*out};transform:translateX(${(1-cl(k))*80}px) scale(${.85+.15*k})">
+   <div style="font-family:Jost;font-weight:500;font-size:24px;letter-spacing:.28em;color:#41403E">CIRKON KRUNA</div>
+   <div class="J" style="font-size:140px;line-height:.95;color:#171717;margin-top:8px;white-space:nowrap">125 €</div>
+   <div class="J" style="font-weight:700;font-size:38px;color:#783B3B;margin-top:4px">PO ZUBU</div></div>`}
  document.getElementById('L').innerHTML=h};
 render(0);
 </script></body></html>
