@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="sr"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;background:transparent;overflow:hidden}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden}
+.abs{position:absolute}
+/* SAFE: feed 4:5 = y285-1635, profile 3:4 = y240-1680; all content inside x 90-990, y 310-1600 */
+#logo{left:90px;top:318px;width:150px}
+#hookbg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(245,242,236,0) 50%,rgba(245,242,236,.84) 62%,rgba(245,242,236,.96) 74%)}
+#capbg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(245,242,236,0) 64%,rgba(245,242,236,.78) 72%,rgba(245,242,236,.9) 80%,rgba(245,242,236,.92) 100%)}
+.lab{font-family:Jost;font-weight:500;font-size:26px;letter-spacing:.3em;text-transform:uppercase;color:#783B3B;white-space:nowrap}
+.ttl{font-family:PF;font-weight:500;color:#171717;line-height:1.02}
+.ttl i{color:#783B3B}
+#box{left:90px;width:900px;top:1365px;height:235px;display:flex;align-items:center;justify-content:center;text-align:center}
+#cap{width:900px}
+.w{display:inline-block;white-space:pre}
+.n{font-family:PF;font-weight:500;color:#171717;line-height:1.12}
+.k{font-family:PF;font-style:italic;font-weight:600;color:#783B3B;line-height:1.04}
+#end{inset:0;background:#F5F2EC;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+</style></head><body><div id="st">
+ <div id="capbg" class="abs" style="inset:0;opacity:0"></div>
+ <div id="hook" class="abs" style="inset:0"><div id="hookbg"></div>
+   <div class="abs" style="left:90px;right:90px;top:1330px">
+     <div class="lab" id="hooklab"></div>
+     <div class="ttl" id="hookt" style="margin-top:24px"></div></div></div>
+ <img id="logo" class="abs" src="logo_orig.png">
+ <div id="box" class="abs"><div id="cap"></div></div>
+ <div id="end" class="abs">
+   <img src="logo_orig.png" style="width:230px;margin-bottom:56px">
+   <div id="endt" class="ttl" style="text-align:center"></div>
+   <div class="lab" style="margin-top:64px;color:#41403E">Laboratorija Olujić</div>
+   <div id="cta" style="margin-top:52px"></div>
+ </div>
+</div>
+<script src="data.js"></script>
+<script>
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),eio=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,eo=x=>1-Math.pow(1-x,3);
+const ebk=x=>{const c1=1.3,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+document.getElementById('hookt').innerHTML=D.hook.html;
+document.getElementById('hooklab').innerHTML=D.hook.lab||'Laboratorija Olujić';
+document.getElementById('endt').innerHTML=D.end.html;
+if(D.end.cta)document.getElementById('cta').innerHTML=`<div style="font-family:Jost;font-weight:400;font-size:30px;letter-spacing:.3em;text-transform:uppercase;color:#F5F2EC;background:#783B3B;border-radius:60px;padding:26px 56px">${D.end.cta} &nbsp;→</div>`;
+// groups
+const groups=[];let kidx=0;
+D.phrases.forEach(ph=>{let g=[];ph.words.forEach(w=>{g.push(w);if(g.length>=3||/[,.?]$/.test(w[0])){groups.push({w:g,k:0,ph});g=[]}});if(g.length)groups.push({w:g,k:0,ph});
+  if(ph.key)groups.push({w:[[ph.key[0],ph.key[1]]],k:1,style:(kidx++)%3,ph});});
+const cap=document.getElementById('cap');
+function fit(maxH,start,min){let fs=start;cap.style.fontSize=fs+'px';const el=cap.querySelector('.fx');
+  while(fs>min&&(el.offsetWidth>820||cap.offsetHeight>maxH)){fs-=2;cap.style.fontSize=fs+'px'}}
+function lines(txt){const w=txt.split(' ');if(w.length<2||txt.length<11)return txt;let best=1,bd=1e9;for(let i=1;i<w.length;i++){const d=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length);if(d<bd){bd=d;best=i}}return w.slice(0,best).join(' ')+'<br>'+w.slice(best).join(' ')}
+window.render=function(t){
+  const h=document.getElementById('hook');h.style.opacity=1-P(t,D.hook.t1-.3,D.hook.t1);
+  document.getElementById('capbg').style.opacity=P(t,D.hook.t1-.3,D.hook.t1)*(1-P(t,D.end.t0,D.end.t0+.45));
+  const en=document.getElementById('end');en.style.opacity=P(t,D.end.t0,D.end.t0+.45);
+  document.getElementById('logo').style.opacity=1-P(t,D.end.t0,D.end.t0+.3);
+  const cur=groups.filter(g=>t>=g.w[0][1]-.1).pop();
+  if(!cur||t>=cur.ph.e||t>=D.end.t0){cap.innerHTML='';return}
+  const out=1-P(t,cur.ph.e-.2,cur.ph.e);
+  let html;
+  if(!cur.k){
+    html=`<div class="n fx" style="display:inline-block;max-width:820px">`+cur.w.map(([w,tw])=>{const k=eo(P(t,tw-.12,tw+.28));return `<span class="w" style="opacity:${k};transform:translateY(${(1-k)*12}px);filter:blur(${(1-k)*4}px)">${w}</span>`}).join(' ')+`</div>`;
+    cap.innerHTML=`<div style="opacity:${out}">${html}</div>`;fit(210,88,56);
+  } else {
+    const t0=cur.w[0][1]-.05,txt=cur.w[0][0],p=P(t,t0,t0+.45);let st='';
+    if(cur.style===0){const e=ebk(p);st=`opacity:${cl(p*2)};transform:scale(${.88+.12*e})`}
+    else if(cur.style===1){const e=eo(p);st=`opacity:${e};letter-spacing:${(1-e)*.14}em;filter:blur(${(1-e)*5}px)`}
+    else {const e=eio(p);st=`clip-path:inset(-20% ${(1-e)*100}% -20% 0);opacity:${cl(e*3)}`}
+    const ln=eo(P(t,t0+.25,t0+.7));
+    cap.innerHTML=`<div style="opacity:${out}"><div class="k fx" style="${st};display:inline-block;white-space:nowrap">${lines(txt)}</div><div style="margin:14px auto 0;height:4px;border-radius:2px;background:#783B3B;opacity:.55;width:${ln*160}px"></div></div>`;
+    fit(225,120,60);
+  }
+};
+render(0);
+</script></body></html>
