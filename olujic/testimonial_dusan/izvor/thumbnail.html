@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"><style>
+*{margin:0;padding:0;box-sizing:border-box}body{width:1080px;height:1920px;position:relative;overflow:hidden}
+#bg{position:absolute;inset:0;background-size:cover}
+#tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,23,23,0) 55%,rgba(23,23,23,.22) 66%,rgba(23,23,23,.38) 80%,rgba(23,23,23,.42) 100%)}
+#t{position:absolute;left:90px;width:900px;top:1170px}
+.lab{font-family:Jost;font-weight:500;font-size:24px;letter-spacing:.24em;text-transform:uppercase;color:#F5F2EC;white-space:nowrap;text-shadow:0 2px 8px rgba(23,23,23,.5)}
+.i{font-family:PF;font-style:italic;font-weight:500;color:#fff;font-size:86px;line-height:1.05;margin-top:26px;text-shadow:0 3px 16px rgba(23,23,23,.55)}
+.c{font-family:Jost;font-weight:800;color:#fff;text-transform:uppercase;font-size:104px;line-height:1;margin-top:8px;white-space:nowrap;text-shadow:0 3px 18px rgba(23,23,23,.55)}
+.u{height:9px;width:240px;border-radius:5px;background:#783B3B;margin-top:22px;box-shadow:0 2px 8px rgba(23,23,23,.4)}
+</style></head><body><div id="bg"></div><div id="tint"></div><img src="logo_orig.png" style="position:absolute;left:90px;top:320px;width:170px">
+<div id="t"><div class="lab" id="lab"></div><div class="i" id="i"></div><div class="c" id="c"></div><div class="u"></div></div>
+<script>const q=new URLSearchParams(location.search);document.getElementById('bg').style.backgroundImage=`url(${q.get('bg')})`;
+lab.textContent=q.get('lab');i.innerHTML=q.get('i');c.innerHTML=q.get('c');
+const W=el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width};for(const [el,f0] of [[c,104],[i,86],[lab,24]]){let fs=f0;el.style.fontSize=fs+'px';while(fs>20&&W(el)>880){fs-=1;el.style.fontSize=fs+'px'}}</script></body></html>
