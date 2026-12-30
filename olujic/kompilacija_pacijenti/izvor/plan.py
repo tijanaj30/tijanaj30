@@ -2,15 +2,17 @@ import json,re
 al=json.load(open('al.json'));BEAT=60/112;HB=BEAT/2;PH=.26
 # id, person, role, theme, parts[(in,out)], key, groups: words verbatim; *key*
 C=[('A1','Anja','pacijentkinja','BEZ STRAHA','heart',[(123.60,128.86)],"Kao da sam došla|*u svoju porodicu.*|Nisam nijedne sekunde|imala osećaj|da sam *kod zubara.*"),
-('N1','Ljiljana','pacijentkinja','BEZ STRAHA','heart',[(111.70,116.62)],"*Bez ikakvog straha,*|*bez treme,*|znači, potpuno|sam bila *opuštena.*"),
 ('M1','Marina','pacijentkinja','KOMUNIKACIJA','chat',[(188.74,193.92)],"Kada god|sam vas pitala,|dobila sam *automatski odgovor*|i to mi je ulivalo|*dodatno poverenje.*"),
 ('L1','','pacijentkinja','KOMUNIKACIJA','chat',[(180.2,181.68),(183.06,184.9)],"Ta *komunikacija*|koja je potrebna|imaš *kada dođeš.*"),
 ('D2','Dušan','pacijent','BRZO I LAKO','bolt',[(217.42,222.55)],"Sve je bilo|od prvog dana|i *profesionalno*|i *brzo dogovoreno.*"),
+('N2','Ljiljana','pacijentkinja','DOGOVOR','check',[(104.77,108.72)],"Tu mogu da kažem|*šta mi smeta,*|*šta je potrebno*|uraditi."),
+('N3','Ljiljana','pacijentkinja','DOGOVOR','check',[(101.24,104.72)],"Na *obostrano zadovoljstvo,*|evo ga *moj novi osmeh!*"),
 ('I1','Irena','pacijentkinja','DOGOVOR','check',[(156.87,161.82)],"Samo *zubni tehničar*|može da shvati ono|šta su bile *moje želje.*"),
 ('G1','','pacijent','LJUDSKOST','heart',[(165.33,170.85)],"Imate *pristup*|prema pacijentima|i tu neku *ljubaznost*|koju imate *u sebi.*"),
 ('B1','Danijela','pacijentkinja','POVERENJE','hand',[(43.47,47.62)],"Meni ste ulili|*veliko poverenje*|na *prvi pogled.*")]
 al['A1']=[w for w in al['A2'] if 123.5<w[1]<125.2]+al['A1']
 al['A1'][[w[0] for w in al['A1']].index('Nisam')][1]=125.42
+al['N3'][0][1]=101.34
 norm=lambda w:re.sub(r'[^\w]','',w.lower())
 extra={'nijedne':'jedne','imate':'ima'}
 T=0;S=[];seen=set();names={'G1':'Dušan','L1':'Ljiljana'}

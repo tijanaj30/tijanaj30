@@ -22,7 +22,7 @@ for i in sorted(mine[k]):
     allf=[(o+j,x[j]) for o,x in fr for j in range(len(x))]
     fs=[]
     for o,im in allf[::12]:
-        g=cv2.cvtColor(cv2.resize(im,(540,960)),6);d=[r for r in fc.detectMultiScale(g,1.08,6,minSize=(45,45)) if 120<r[1]+r[3]/2<620 and not(s['id'][-1]=='N' or s['id'][0]=='N') or (s['id'] in('N1','N2','sN') and r[0]<300 and 120<r[1]<620)]
+        g=cv2.cvtColor(cv2.resize(im,(540,960)),6);d=[r for r in fc.detectMultiScale(g,1.08,6,minSize=(45,45)) if 120<r[1]+r[3]/2<620 and not(s['id'][-1]=='N' or s['id'][0]=='N') or (s['id'] in('N1','N2','N3','sN') and r[0]<300 and 120<r[1]<620)]
         if d:x,y,w,h=max(d,key=lambda r:r[2]);fs.append((2*x+w,2*y+h,2*w))
     fx,fy,fw=np.median(fs,axis=0) if fs else (560,640,290)
     z0=float(np.clip(275/fw,1.0,1.9));print(s['id'],len(fs),'face',int(fx),int(fy),int(fw),'zoom',round(z0,2),flush=True)
