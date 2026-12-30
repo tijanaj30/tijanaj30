@@ -19,9 +19,9 @@ for s in S:
     i=int(t*SR);V[i:i+len(x)]+=x[:N-i];print(s['id'],'gain dB',round(20*np.log10(g),1))
 m,_=sf.read('mus48.wav',always_2d=True)
 # splice whole bars out of the steady middle so the composed ending lands on the end card
-L=len(m)/SR;cutb=round((L-D)/(BEAT*4))*BEAT*4;a=.26+BEAT*4*12;xf=int(.03*SR);i1=int(a*SR);i2=int((a+cutb)*SR)
+L=len(m)/SR;cutb=int((L-D)//(BEAT*4))*BEAT*4;a=.26+BEAT*4*12;xf=int(.03*SR);i1=int(a*SR);i2=int((a+cutb)*SR)
 M=np.concatenate([m[:i1],m[i1:i1+xf]*np.linspace(1,0,xf)[:,None]+m[i2:i2+xf]*np.linspace(0,1,xf)[:,None],m[i2+xf:]]);print('muzika',L,'iseceno',cutb,'->',len(M)/SR,'video',D)
-M=M[:N] if len(M)>=N else np.pad(M,((0,N-len(M)),(0,0)));M[-int(.6*SR):]*=np.linspace(1,0,int(.6*SR))[:,None]
+M=M[:N] if len(M)>=N else np.pad(M,((0,N-len(M)),(0,0)));M[-int(1.4*SR):]*=np.linspace(1,0,int(1.4*SR))[:,None]
 M=M/M.std()*10**(-18/20)
 env=np.zeros(N)
 for s in S:
