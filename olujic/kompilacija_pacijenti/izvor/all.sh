@@ -1,0 +1,3 @@
+cd /home/user/work/komp; node rend.js && rm -f seg_*.mp4 && (python3 comp.py 0 3 & python3 comp.py 1 3 & python3 comp.py 2 3 & wait) && ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy vid.mp4
+for n in "" _bez_muzike; do G=$(ffmpeg -v info -i mix$n.wav -af ebur128 -f null - 2>&1 | grep " I:" | tail -1 | awk '{print -14-$2}')
+ffmpeg -v error -y -i vid.mp4 -i mix$n.wav -map 0:v -map 1:a -c:v libx264 -crf 17 -preset medium -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -af "volume=${G}dB,alimiter=limit=0.84:level=false" -ar 48000 -c:a aac -b:a 256k -t 63.03 -movflags +faststart out$n.mp4 & done; wait; echo SVE
