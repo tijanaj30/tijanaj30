@@ -5,8 +5,8 @@ C=[('A1','Anja','pacijentkinja','BEZ STRAHA','heart',[(123.60,128.86)],"Kao da s
 ('M1','Marina','pacijentkinja','KOMUNIKACIJA','chat',[(188.74,193.92)],"Kada god|sam vas pitala,|dobila sam *automatski odgovor*|i to mi je ulivalo|*dodatno poverenje.*"),
 ('L1','','pacijentkinja','KOMUNIKACIJA','chat',[(180.2,181.68),(183.06,184.9)],"Ta *komunikacija*|koja je potrebna|imaš *kada dođeš.*"),
 ('D2','Dušan','pacijent','BRZO I LAKO','bolt',[(217.42,222.55)],"Sve je bilo|od prvog dana|i *profesionalno*|i *brzo dogovoreno.*"),
-('N2','Ljiljana','pacijentkinja','DOGOVOR','check',[(104.77,108.72)],"Tu mogu da kažem|*šta mi smeta,*|*šta je potrebno*|uraditi."),
-('N3','Ljiljana','pacijentkinja','DOGOVOR','check',[(101.24,104.72)],"Na *obostrano zadovoljstvo,*|evo ga *moj novi osmeh!*"),
+('N2','Dragana','pacijentkinja','DOGOVOR','check',[(104.77,108.72)],"Tu mogu da kažem|*šta mi smeta,*|*šta je potrebno*|uraditi."),
+('N3','Dragana','pacijentkinja','DOGOVOR','check',[(101.24,104.72)],"Na *obostrano zadovoljstvo,*|evo ga *moj novi osmeh!*"),
 ('I1','Irena','pacijentkinja','DOGOVOR','check',[(156.87,161.82)],"Samo *zubni tehničar*|može da shvati ono|šta su bile *moje želje.*"),
 ('G1','','pacijent','LJUDSKOST','heart',[(165.33,170.85)],"Imate *pristup*|prema pacijentima|i tu neku *ljubaznost*|koju imate *u sebi.*"),
 ('B1','Danijela','pacijentkinja','POVERENJE','hand',[(43.47,47.62)],"Meni ste ulili|*veliko poverenje*|na *prvi pogled.*")]
@@ -35,10 +35,10 @@ for id,nm,role,th,ic,parts,txt in C:
             gw.append([w,round(T+tl(W[j][1]),3),key]);key=key and not en
         G.append(gw)
     e=T+L;kk=-(-(e-PH)//HB);E=PH+kk*HB   # snap cut up to next half-beat
-    p=(id,nm,role);first=(nm,id) if nm in('Dušan','Ljiljana') and id in('G1','L1') else nm
+    p=(id,nm,role);first=(nm,id) if nm in('Dušan',) and id in('G1',) else nm
     S.append(dict(id=id,s=T,e=E,parts=parts,L=L,G=G,name=None if first in seen else nm,role=role,theme=th,icon=ic));seen.add(first);T=E
 W=al['B3'];S.append(dict(id='B3',s=T,e=T+BEAT*4.5,parts=[(88.56,88.56+BEAT*4.5)],L=1.87,G=[[['Moj',T+.02,False],['osmeh',T+W[1][1]-88.56,False]],[['govori',T+W[2][1]-88.56,True],['sve.',T+W[3][1]-88.56,True]]],name=None,theme='',icon=''));T+=BEAT*4.5
-for id,a in(('sA',138.05),('sD',261.0),('sI',163.84),('sN',103.32),('sG',119.55),('sL',184.42),('sM',202.15),('sB',1.7)):
+for id,a in(('sA',138.05),('sD',261.0),('sI',163.84),('sN',111.05),('sG',119.55),('sL',184.42),('sM',202.15),('sB',1.7)):
     S.append(dict(id=id,s=T,e=T+BEAT,parts=[(a,a+BEAT)],L=0,G=[],name=None,theme='',icon=''));T+=BEAT
 json.dump(dict(S=S,END=T,D=round(T+3.3,3)),open('plan.json','w'),ensure_ascii=False)
 open('plan.js','w').write('const P='+json.dumps(dict(S=S,END=T,D=round(T+3.3,3)),ensure_ascii=False)+';')

@@ -2,8 +2,8 @@ import cv2,numpy as np,subprocess,sys
 from concurrent.futures import ThreadPoolExecutor
 cv2.setNumThreads(1);W,H=1080,1920;B=60/112
 HDR="zscale=t=linear:npl=520,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:param=0.5:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,eq=saturation=0.78,"
-C=[('A','in.mov',137.6,.8,2),('IV','iv/i4638.mov',65.2,.8,2),('M','in.mov',199.85,.85,2),('D','in.mov',257.85,.75,2),('I','in.mov',163.93,.44,2),('G','in.mov',119.95,.58,2),('L','in.mov',184.3,.85,2),('N','in.mov',101.87,.8,2),('B','in.mov',1.1,1.8,4)]
-FACE={'N':(267,819,118),'B':(600,640,290),'IV':(605,775,190)}
+C=[('A','in.mov',137.6,.8,2),('IV','iv/i4638.mov',65.2,.8,2),('M','in.mov',199.85,.85,2),('D','in.mov',257.85,.75,2),('I','in.mov',163.93,.44,2),('G','in.mov',119.95,.58,2),('L','in.mov',184.3,.85,2),('N','in.mov',110.82,.8,2),('B','in.mov',1.1,1.8,4)]
+FACE={'N':(395,665,155),'B':(600,640,290),'IV':(605,775,190)}
 fc=cv2.CascadeClassifier(cv2.data.haarcascades+'haarcascade_frontalface_default.xml');eo=lambda x:1-(1-min(max(x,0),1))**3
 b=0;J=[]
 for i,(n,s,a,d,k) in enumerate(C):J.append((i,n,s,a,d,round(b*B*30),round((b+k)*B*30)));b+=k
