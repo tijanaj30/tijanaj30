@@ -11,6 +11,10 @@ g=np.array(g);g=np.minimum.accumulate(np.clip(g,0,.985));g[tt<10.2]=.985;g[tt>10
 gt=np.interp(np.arange(len(x))/sr,tt,g,left=.985,right=0);n=min(len(x),len(mu)-D);mus=np.zeros_like(x);mus[:n]=mu[D:D+n]*gt[:n,None]
 z=int(10.2*sr);mus[:z]=x[:z];v=x-mus;v[:int(10.25*sr)]=0;r=int(.04*sr);i0=int(10.25*sr);v[i0:i0+r]*=np.linspace(0,1,r)[:,None]
 v=sosfiltfilt(butter(1,85,'high',fs=sr,output='sos'),v,axis=0)
+def bst(a,b,ref=None,mx=14):
+    i,j=int(a*sr),int(b*sr);L=lev(K(v[i:j].mean(1)));g=min(mx,(ref or -17)-L);w=np.interp(np.arange(len(v))/sr,[a-.04,a,b,b+.04],[0,1,1,0]);v[:]=v*(10**(g*w/20))[:,None];print('dizem',a,b,round(L,1),'za',round(g,1))
+bst(102.17,102.84);bst(127.42,128.12)
+i,j=int(102.88*sr),int(103.7*sr);v[i:j]*=.6
 gain=np.zeros(len(x));out=np.zeros_like(v);rep={}
 c=[10.25]+cuts[1:-1]+[len(x)/sr]
 for i in range(len(c)-1):
