@@ -1,0 +1,67 @@
+<!doctype html><html lang="sr"><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"><style>
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;background:transparent;overflow:hidden}.abs{position:absolute}
+#grad{inset:0;background:linear-gradient(180deg,rgba(46,18,16,0) 54%,rgba(46,18,16,.34) 65%,rgba(46,18,16,.60) 76%,rgba(46,18,16,.68) 100%)}
+#logo{left:110px;top:318px;width:140px}
+#box{left:140px;width:800px;top:1225px;height:365px;display:flex;align-items:center;justify-content:center;text-align:center}
+.ln{display:block;white-space:nowrap;line-height:1.14}.w{display:inline-block;color:#fff;font:600 68px/1.14 Jost;text-shadow:0 2px 14px rgba(30,10,10,.65),0 1px 3px rgba(30,10,10,.5)}
+.k .w{font:italic 600 116px/1.16 PF;color:#FBF7F0;letter-spacing:-.005em}.sp{display:inline-block;width:20px}.k .sp{width:28px}
+.u{display:block;height:7px;border-radius:4px;background:#A8484A;margin:6px auto 0}
+#veil{inset:0;background:#F5F2EC}#msg{left:90px;width:900px;top:920px;text-align:center;color:#171717;font:500 108px/1.16 PF}#msg b{font:italic 600 150px/1.16 PF;color:#783B3B;display:block}#msg span{display:block}#eu{left:50%;height:6px;border-radius:3px;background:#783B3B;top:1262px;transform:translateX(-50%)}
+#back{inset:0}svg{position:absolute;left:0;top:0;overflow:visible}svg *{vector-effect:none}.d{fill:none;stroke:#783B3B;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.t{position:absolute;color:#783B3B;white-space:nowrap}
+</style></head><body>
+<div id="back" class="abs"><svg id="sv" width="1080" height="1920"></svg><div id="tx"></div></div>
+<div id="front" class="abs" style="inset:0"><div id="grad" class="abs"></div><img id="logo" class="abs" src="logo_orig.png"><div id="box" class="abs"><div id="cap"></div></div>
+<div id="end" class="abs" style="inset:0"><div id="veil" class="abs"></div><img src="logo_orig.png" id="el" class="abs" style="width:300px;left:390px;top:500px"><div id="msg" class="abs"><span>Počnimo</span><b>od sebe.</b></div><i id="eu" class="abs"></i></div></div>
+<script src="plan.js"></script><script>
+const $=i=>document.getElementById(i),cl=x=>Math.max(0,Math.min(1,x)),Pr=(t,a,b)=>cl((t-a)/(b-a)),eo=x=>1-Math.pow(1-x,3),io=x=>x*x*(3-2*x),bk=x=>{const c=1.5;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+let last=null;
+function layout(g){const c=$('cap');c.innerHTML=g.L.map(l=>`<span class="ln ${l.k?'k':''}">`+l.w.map(w=>`<span class="w" data-t="${w[1]}">${w[0]}</span>`).join('<i class="sp"></i>')+(l.k&&l===g.L.filter(x=>x.k).pop()?`<i class="u" data-t="${l.w[0][1]}"></i>`:'')+'</span>').join('');
+ for(const l of c.querySelectorAll('.ln')){const ws=[...l.querySelectorAll('.w')];let fs=parseFloat(getComputedStyle(ws[0]).fontSize);const big=g.L.length==1||g.t>15.4&&g.t<16||g.t>72;if(l.classList.contains('k')&&big){fs=150;ws.forEach(x=>x.style.fontSize=fs+'px')}
+  const mw=()=>ws[ws.length-1].getBoundingClientRect().right-ws[0].getBoundingClientRect().left;while(mw()>760&&fs>50){fs-=2;ws.forEach(x=>x.style.fontSize=fs+'px')}}}
+function front(t){
+ const v=io(Pr(t,P.V,P.V+.7));$('end').style.display=v>0?'block':'none';$('veil').style.opacity=v*.94;const lp=eo(Pr(t,P.V+.35,P.V+1.1));$('el').style.opacity=lp;$('el').style.transform=`scale(${.92+.08*lp})`;
+ [...$('msg').children].forEach((e,i)=>{const p=eo(Pr(t,P.V+.7+i*.35,P.V+1.4+i*.35));e.style.opacity=p;e.style.transform=`translateY(${(1-p)*26}px)`;e.style.filter=p<1?`blur(${(1-p)*8}px)`:'none'});$('eu').style.width=eo(Pr(t,P.V+1.5,P.V+2.1))*260+'px';
+ const out=1-Pr(t,P.V,P.V+.4);$('grad').style.opacity=out;$('logo').style.opacity=out;
+ const g=P.G.find((x,i)=>t>=x.t-.08&&t<x.e),c=$('cap');if(!g){c.innerHTML='';last=null;return}
+ if(last!==g){layout(g);last=g}c.style.opacity=(1-Pr(t,g.e-.14,g.e))*out;const ki=P.G.indexOf(g)%3;
+ for(const w of c.querySelectorAll('.w')){const tw=+w.dataset.t,k=w.closest('.k');if(!k){const p=Pr(t,tw-.08,tw+.12);w.style.opacity=p;w.style.transform=`translateY(${(1-eo(p))*12}px)`;w.style.filter=p<1?`blur(${(1-p)*5}px)`:'none'}
+  else{const p=Pr(t,tw-.08,tw+.26),q=eo(p);w.style.opacity=cl(p*1.8);if(ki==0){w.style.transform=`scale(${.86+.14*q})`;w.style.filter=`blur(${(1-q)*8}px)`}else if(ki==1){w.style.transform=`translateY(${(1-q)*26}px)`;w.style.filter=`blur(${(1-q)*10}px)`}else{w.style.clipPath=`inset(-30% ${(1-q)*100-12*q}% -30% -12%)`}}}
+ for(const u of c.querySelectorAll('.u'))u.style.width=eo(Pr(t,+u.dataset.t+.15,+u.dataset.t+.6))*230+'px'}
+// ---- crtezi iza nje
+const HEART='M540 1000C300 830 180 700 190 560C198 440 300 385 400 410C470 428 520 480 540 540C560 480 610 428 680 410C780 385 882 440 890 560C900 700 780 830 540 1000Z';
+const dr=(d,p,o=1,w=6,x='')=>p<=0||o<=0?'':`<path class="d" d="${d}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${1-p}" style="stroke-width:${w};opacity:${o};${x}"/>`;
+const win=(t,a,b,i=.3,o=.35)=>Math.min(1,Pr(t,a,a+i))*(1-Pr(t,b-o,b));
+const T=(h,x,y,st,p,al='left')=>p<=0?'':`<div class="t" style="left:${al=='c'?0:x}px;${al=='c'?'width:1080px;text-align:center;':''}top:${y}px;${st};opacity:${p};transform:translateY(${(1-eo(p))*16}px)">${h}</div>`;
+const sh=(x,y,s,f=1)=>`<path transform="translate(${x-540*s} ${y-700*s}) scale(${s})" d="${HEART}" fill="#783B3B" opacity="${f}"/>`;
+const PI='font:italic 600 ',PU='font:500 ';
+function back(t){let s='',h='';let o;
+ // naslov (cover)
+ o=t<3.35?1-Pr(t,2.95,3.35):0;if(o>0){h+=T('Rekla mi je',0,368,PU+'78px/1 PF;color:#41403E',o,'c')+T('da me voli.',0,440,PI+'148px/1 PF',o,'c')}
+ // Natasa
+ o=win(t,7.75,10.15);if(o>0){const p=Pr(t,7.75,8.35);h+=`<div class="t" style="left:0;width:1080px;text-align:center;top:470px;${PI}170px/1.1 PF;opacity:${o};clip-path:inset(-20% ${(1-eo(p))*100}% -20% 0)">Nataša</div>`;s+=sh(830,520,.075*bk(Pr(t,8.3,8.7)),o)}
+ // krunica
+ o=win(t,10.95,12.7);if(o>0){const p=io(Pr(t,11.0,11.9));s+=`<g transform="translate(115 560)">`+dr('M40 60C10 90 14 150 34 196C48 228 52 262 62 300C68 322 92 322 98 298C104 268 110 246 130 246C150 246 156 268 162 298C168 322 192 322 198 300C208 262 212 228 226 196C246 150 250 90 220 60C192 32 160 44 130 56C100 44 68 32 40 60Z',p,o,6)+dr('M24 168C80 196 180 196 236 168',Pr(t,11.8,12.2),o,5)+dr('M70 92C60 104 56 122 58 138',Pr(t,12,12.3),o,5)+'</g>'}
+ // vrata
+ o=win(t,12.72,15.5);if(o>0){const p=io(Pr(t,12.72,13.5)),op=io(Pr(t,13.75,14.5));const x=120,y=500,w=230,H=480,k=1-.48*op,dy=34*op;
+  s+=`<defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#FFE9B8" stop-opacity=".95"/><stop offset="1" stop-color="#FFF6DF" stop-opacity=".5"/></linearGradient></defs><rect x="${x}" y="${y}" width="${w}" height="${H}" fill="url(#g1)" opacity="${op*o}"/>`+dr(`M${x} ${y+H}V${y}H${x+w}V${y+H}`,p,o,7)+`<g opacity="${o}">`+dr(`M${x} ${y}L${x+w*k} ${y+dy}V${y+H+dy}L${x} ${y+H}`,p,1,6)+dr(`M${x+w*k*.18} ${y+60+dy*.2}L${x+w*k*.82} ${y+60+dy*.8}V${y+210+dy*.8}L${x+w*k*.18} ${y+210+dy*.2}Z`,p,1,4)+dr(`M${x+w*k*.18} ${y+260+dy*.2}L${x+w*k*.82} ${y+260+dy*.8}V${y+420+dy*.8}L${x+w*k*.18} ${y+420+dy*.2}Z`,p,1,4)+`<circle cx="${x+w*k*.9}" cy="${y+250+dy*.9}" r="9" fill="#783B3B" opacity="${p}"/></g>`}
+ // srce
+ o=win(t,16.3,20.3,.05,.6);if(o>0){const p=io(Pr(t,16.32,17.25)),b=t>17?1+.022*Math.exp(-((t-17)%.713)*6):1,f=Pr(t,17,17.3)*.13;s+=`<g transform="translate(572 745) scale(${b*.94}) translate(-540 -700)"><path d="${HEART}" fill="#783B3B" opacity="${f*o}"/>`+dr(HEART,p,o,9)+'</g>'}
+ // zbunjena
+ o=win(t,21.75,24.0);if(o>0)s+='<g transform="translate(205 640) scale(.95)">'+dr('M-95 20C-90 -80 60 -110 80 -20C95 60 -60 90 -70 10C-78 -60 50 -80 50 0C50 60 -40 50 -30 0C-20 -40 30 -30 20 10C10 40 -60 90 0 120C40 140 20 180 -10 190',io(Pr(t,21.8,22.9)),o,6)+`<circle cx="-12" cy="232" r="8" fill="#783B3B" opacity="${o*Pr(t,22.8,23)}"/></g>`;
+ // vaga
+ o=win(t,24.15,30.3);if(o>0){const p=io(Pr(t,24.15,24.9)),q=Pr(t,28.3,28.95),a=-5*io(Pr(t,25.0,25.5))*(1-io(q))+ (6*bk(q))*(q>0?1:0);s+=`<g opacity="${o}" transform="translate(0 22) rotate(${a} 540 560)">`+dr('M540 560H150',p,1,6)+dr('M540 560H930',p,1,6)+`<circle cx="150" cy="560" r="9" fill="#783B3B" opacity="${p}"/><circle cx="930" cy="560" r="9" fill="#783B3B" opacity="${p}"/>`+`<text x="160" y="530" style="${PI}50px PF" fill="#41403E" opacity="${Pr(t,25.0,25.4)}">profesionalnost</text>`+sh(850,492,.125*bk(Pr(t,27.1,27.5))*(1+.35*bk(q)*(q>0?1:0)),1)+'</g>'+`<circle cx="540" cy="582" r="12" fill="#783B3B" opacity="${o*p}"/>`}
+ // mali postupci -> srca
+ o=win(t,34.1,40.85);if(o>0){for(let i=0;i<9;i++){const x=150+i*97.5,y=545-Math.sin(i/8*Math.PI)*70,p=Pr(t,34.15+i*.11,34.5+i*.11),q=Pr(t,38.9+i*.09,39.3+i*.09);if(p>0)s+=`<circle cx="${x}" cy="${y}" r="${10*bk(p)*(1-q)}" fill="#783B3B" opacity="${o*.8}"/>`+(q>0?sh(x,y,.075*bk(q),o):'')}}
+ // za nas / za njih
+ o=win(t,41.7,46.6);if(o>0)h+=T('ZA NAS',0,440,'font:600 40px Jost;letter-spacing:.3em;color:#41403E',o,'c')+T('običan postupak',0,496,PU+'86px/1.1 PF;color:#41403E',Math.min(o,Pr(t,43.8,44.2)),'c');
+ o=win(t,46.9,51.3);if(o>0){for(let i=0;i<3;i++){const r=Pr(t,49.3+i*.3,51.6);if(r>0)s+=`<circle class="d" cx="420" cy="860" r="${240+eo(r)*520}" style="stroke-width:5;opacity:${(1-r)*.7*o}"/>`}h+=T('ZA NJIH',0,418,'font:600 40px Jost;letter-spacing:.3em;color:#783B3B',o,'c')+T('mnogo više',0,462,PI+(118)+'px/1.1 PF',Math.min(o,Pr(t,49.4,49.8)),'c')}
+ // lista
+ o=win(t,53.4,57.4);if(o>0)[['saslušani',53.42],['bitni',55.28],['čujemo ih',56.3]].forEach(([w,a],i)=>{const y=560+i*92,p=Pr(t,a,a+.3);if(p>0){s+=`<g transform="translate(112 ${y})">`+dr('M0 26L16 42L46 6',eo(Pr(t,a,a+.35)),o,8)+'</g>';h+=T(w,178,y-10,'font:600 52px/1.2 Jost;color:#41403E',Math.min(o,p))}});
+ // dobrota - krugovi
+ o=win(t,60.9,64.8);if(o>0){for(let i=0;i<6;i++){const r=((t-60.9)*.3+i/6);const q=r%1;if(t-60.9<(1-i/6)/.3&&i>0&&r<1&&t<61.2)continue;s+=`<circle class="d" cx="390" cy="860" r="${200+q*640}" style="stroke-width:${7-4*q};opacity:${Math.sin(q*Math.PI)*.75*o}"/>`}}
+ // grancica
+ o=win(t,65.6,69.3);if(o>0){const p=io(Pr(t,65.7,67.2));s+='<g transform="translate(0 34)">'+dr('M210 1010C170 880 250 780 205 660C185 600 205 540 235 490',p,o,6);[[205,920,-1],[222,850,1],[228,780,-1],[222,715,1],[203,650,-1],[203,590,1]].forEach(([x,y,d],i)=>{const q=bk(Pr(t,65.95+i*.17,66.4+i*.17));if(Pr(t,65.95+i*.17,66.4+i*.17)>0)s+=`<path transform="translate(${x} ${y}) scale(${d*q} ${q})" d="M0 0C14 -44 54 -62 92 -62C88 -22 50 8 0 0Z" fill="#783B3B" opacity="${o*.9}"/>`});s+=sh(240,462,.1*bk(Pr(t,67,67.4)),o*(t>67?1:0))+'</g>'}
+ $('sv').innerHTML=s;$('tx').innerHTML=h;return !!(s||h)}
+window.render=(t,m)=>{$('back').style.display=m=='b'?'block':'none';$('front').style.display=m=='f'?'block':'none';return m=='b'?back(t):(front(t),true)};
+</script></body></html>
